@@ -13,8 +13,8 @@ export function TestimonialForm() {
 
   if (state?.ok) {
     return (
-      <div role="status" className="flex items-start gap-3 border border-fire/40 bg-fire/10 p-5 text-sm">
-        <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-fire" />
+      <div role="status" className="flex items-start gap-3 border border-primary/40 bg-primary/10 p-5 text-sm">
+        <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" />
         {state.message}
       </div>
     );

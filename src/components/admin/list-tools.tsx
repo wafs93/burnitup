@@ -39,13 +39,13 @@ export function FilterBar({
           push("q", String(new FormData(e.currentTarget).get("q") ?? ""));
         }}
       >
-        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-bone/40" />
+        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink/40" />
         <input
           name="q"
           defaultValue={params.get("q") ?? ""}
           placeholder="Search"
           aria-label="Search"
-          className="h-10 w-full border hairline bg-white/[0.03] pl-9 pr-3 text-sm focus:border-fire focus:outline-none"
+          className="h-10 w-full border hairline bg-ink/[0.03] pl-9 pr-3 text-sm focus:border-primary focus:outline-none"
         />
       </form>
       {filterParam && options && (
@@ -53,7 +53,7 @@ export function FilterBar({
           aria-label={filterLabel}
           defaultValue={params.get(filterParam) ?? ""}
           onChange={(e) => push(filterParam, e.target.value)}
-          className="h-10 border hairline bg-char px-3 text-sm focus:border-fire focus:outline-none sm:w-64"
+          className="h-10 border hairline bg-surface-2 px-3 text-sm focus:border-primary focus:outline-none sm:w-64"
         >
           <option value="">{filterLabel}</option>
           {options.map((o) => (
@@ -98,10 +98,10 @@ export function InlineSelect({
         });
       }}
       className={cn(
-        "h-8 border hairline bg-char px-2 text-xs font-semibold uppercase tracking-wide focus:border-fire focus:outline-none",
+        "h-8 border hairline bg-surface-2 px-2 text-xs font-semibold uppercase tracking-wide focus:border-primary focus:outline-none",
         value === "attended" && "text-green-400",
-        value === "cancelled" && "text-bone/40",
-        value === "new" && "text-fire"
+        value === "cancelled" && "text-ink/40",
+        value === "new" && "text-primary"
       )}
     >
       {options.map((o) => (

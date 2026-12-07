@@ -1,9 +1,10 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "BURN IT UP! More than fitness. It's a movement.";
+export const alt = "Fit For Purpose Wellness Initiative. Building healthier people. Stronger communities.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+/** Temporary share image in the temporary parent palette. Replace colours when the official brand is supplied. */
 export default function OgImage() {
   return new ImageResponse(
     (
@@ -13,16 +14,22 @@ export default function OgImage() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "flex-end",
+          justifyContent: "space-between",
           padding: 72,
-          background: "radial-gradient(60% 70% at 80% 70%, rgba(232,35,26,0.7), #070707 70%)",
-          color: "#f5f2ed",
-          fontFamily: "sans-serif",
+          background: "#f5f2ec",
+          color: "#13201b",
+          fontFamily: "serif",
         }}
       >
-        <div style={{ fontSize: 28, letterSpacing: 8, color: "#e8231a", fontWeight: 700 }}>@BURNITUP_NG</div>
-        <div style={{ fontSize: 132, fontWeight: 900, lineHeight: 0.9, marginTop: 20, letterSpacing: -2 }}>BURN IT UP!</div>
-        <div style={{ fontSize: 44, fontWeight: 700, marginTop: 24 }}>MORE THAN FITNESS. IT&apos;S A MOVEMENT.</div>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ fontSize: 40, letterSpacing: 1 }}>FIT FOR PURPOSE</div>
+          <div style={{ fontSize: 18, letterSpacing: 8, marginTop: 6, fontFamily: "sans-serif", opacity: 0.7 }}>WELLNESS INITIATIVE</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ fontSize: 76, lineHeight: 1.02 }}>Building healthier people.</div>
+          <div style={{ fontSize: 76, lineHeight: 1.02, color: "#1e4d40" }}>Stronger communities.</div>
+          <div style={{ fontSize: 24, marginTop: 28, fontFamily: "sans-serif", opacity: 0.7 }}>A not-for-profit wellness initiative. Home of BURN IT UP!</div>
+        </div>
       </div>
     ),
     size

@@ -33,11 +33,11 @@ export function NewsletterForm() {
           autoComplete="email"
           placeholder="Your email address"
           aria-invalid={Boolean(state?.fieldErrors?.email)}
-          className="h-12 w-full min-w-0 border sm:flex-1 hairline bg-white/[0.03] px-4 text-bone placeholder:text-bone/35 focus:border-fire focus:outline-none"
+          className="h-12 w-full min-w-0 border sm:flex-1 hairline bg-ink/[0.03] px-4 text-ink placeholder:text-ink/35 focus:border-primary focus:outline-none"
         />
         <SubmitButton pendingText="Joining">Subscribe</SubmitButton>
       </div>
-      {state && !state.ok && state.fieldErrors?.email && <p className="mt-2 text-sm text-fire">{state.fieldErrors.email}</p>}
+      {state && !state.ok && state.fieldErrors?.email && <p className="mt-2 text-sm text-primary">{state.fieldErrors.email}</p>}
     </form>
   );
 }

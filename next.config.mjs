@@ -14,6 +14,13 @@ const nextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "8mb" },
   },
+  async redirects() {
+    return [
+      { source: "/experts", destination: "/coaches", permanent: true },
+      { source: "/workouts", destination: "/burnitup/workouts", permanent: true },
+      { source: "/initiatives/burnitup", destination: "/burnitup", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

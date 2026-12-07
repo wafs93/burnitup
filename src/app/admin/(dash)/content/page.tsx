@@ -10,9 +10,9 @@ export default async function ContentPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <p className="eyebrow text-fire">Overview</p>
+      <p className="eyebrow text-primary">Overview</p>
       <h1 className="display mt-2 text-5xl">Site content</h1>
-      <p className="mt-2 max-w-2xl text-sm text-bone/55">
+      <p className="mt-2 max-w-2xl text-sm text-ink/55">
         Homepage text and photos, the official logo, and contact details. Leave contact fields blank until official details are confirmed, and they stay hidden on the website.
       </p>
       <div className="mt-10">

@@ -68,7 +68,7 @@ export default async function EditRecordPage({ params }: { params: Promise<{ res
 
   return (
     <div className="mx-auto max-w-4xl">
-      <Link href={`/admin/${resource.key}`} className="inline-flex items-center gap-2 eyebrow text-[0.62rem] text-bone/50 hover:text-bone">
+      <Link href={`/admin/${resource.key}`} className="inline-flex items-center gap-2 eyebrow text-[0.62rem] text-ink/50 hover:text-ink">
         <ArrowLeft className="size-3.5" /> {resource.label}
       </Link>
       <div className="mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -76,14 +76,14 @@ export default async function EditRecordPage({ params }: { params: Promise<{ res
           {isNew ? `New ${resource.singular.toLowerCase()}` : String(record.title ?? record.name ?? record.full_name ?? resource.singular)}
         </h1>
         {publicLink && (
-          <a href={publicLink} target="_blank" className="inline-flex items-center gap-2 text-sm text-bone/60 hover:text-fire">
+          <a href={publicLink} target="_blank" className="inline-flex items-center gap-2 text-sm text-ink/60 hover:text-primary">
             View on site <ExternalLink className="size-4" />
           </a>
         )}
       </div>
 
       {resource.key === "messages" && typeof record.email === "string" && (
-        <a href={`mailto:${record.email}?subject=${encodeURIComponent("Re: your message to BURN IT UP!")}`} className="mt-4 inline-block text-sm text-fire underline underline-offset-4">
+        <a href={`mailto:${record.email}?subject=${encodeURIComponent("Re: your message to BURN IT UP!")}`} className="mt-4 inline-block text-sm text-primary underline underline-offset-4">
           Reply by email
         </a>
       )}
@@ -94,7 +94,7 @@ export default async function EditRecordPage({ params }: { params: Promise<{ res
 
       {!isNew && (
         <div className="mt-16 border-t hairline pt-8">
-          <p className="eyebrow text-[0.62rem] text-bone/45">Danger zone</p>
+          <p className="eyebrow text-[0.62rem] text-ink/45">Danger zone</p>
           <DeleteButton action={deleteRecord.bind(null, resource.key, id)} label={`Delete ${resource.singular.toLowerCase()}`} />
         </div>
       )}

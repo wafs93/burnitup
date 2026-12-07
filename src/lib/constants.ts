@@ -1,4 +1,4 @@
-export const INTERESTS = ["Events", "Group Workouts", "Strength Training", "Cardio", "Functional Fitness", "Beginner-Friendly", "Outdoor Fitness", "Expert Talks", "Nutrition"];
+export const INTERESTS = ["Events", "BURN IT UP!", "Community Walks", "Group Workouts", "Cardio", "Strength Training", "Functional Fitness", "Beginner-Friendly", "Outdoor Fitness", "Expert Talks", "Nutrition", "Corporate Wellness"];
 
 export const ENQUIRY_OPTIONS = [
   { value: "general", label: "General enquiry" },

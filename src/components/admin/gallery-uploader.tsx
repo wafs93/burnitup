@@ -24,11 +24,11 @@ export function GalleryUploader({ events }: { events: { id: string; title: strin
   }, [state, router]);
 
   return (
-    <form ref={formRef} action={action} className="mt-8 border border-dashed border-white/20 bg-coal p-5 md:p-6">
-      <p className="eyebrow mb-4 text-bone/55">Bulk upload photos</p>
+    <form ref={formRef} action={action} className="mt-8 border border-dashed border-ink/20 bg-surface p-5 md:p-6">
+      <p className="eyebrow mb-4 text-ink/55">Bulk upload photos</p>
       <div className="grid gap-4 md:grid-cols-[2fr_1fr_1fr_1fr_auto] md:items-end">
-        <label className="flex h-11 cursor-pointer items-center gap-2 border hairline px-3 text-sm text-bone/70 hover:border-fire">
-          <ImagePlus className="size-4 text-fire" />
+        <label className="flex h-11 cursor-pointer items-center gap-2 border hairline px-3 text-sm text-ink/70 hover:border-primary">
+          <ImagePlus className="size-4 text-primary" />
           <span className="truncate">{files.length ? `${files.length} photo${files.length > 1 ? "s" : ""} selected` : "Choose photos (up to 30)"}</span>
           <input
             type="file"
@@ -39,12 +39,12 @@ export function GalleryUploader({ events }: { events: { id: string; title: strin
             onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
           />
         </label>
-        <select name="album" defaultValue="community" aria-label="Album" className="h-11 border hairline bg-char px-3 text-sm">
+        <select name="album" defaultValue="community" aria-label="Album" className="h-11 border hairline bg-surface-2 px-3 text-sm">
           <option value="community">Community gallery</option>
           <option value="event">Event gallery</option>
           <option value="instagram">Instagram section</option>
         </select>
-        <select name="event_id" defaultValue="" aria-label="Event" className="h-11 border hairline bg-char px-3 text-sm">
+        <select name="event_id" defaultValue="" aria-label="Event" className="h-11 border hairline bg-surface-2 px-3 text-sm">
           <option value="">No event</option>
           {events.map((e) => (
             <option key={e.id} value={e.id}>{e.title}</option>
@@ -53,7 +53,7 @@ export function GalleryUploader({ events }: { events: { id: string; title: strin
         <input name="caption" placeholder="Caption (optional)" className="h-11 border hairline bg-transparent px-3 text-sm" />
         <SubmitButton size="sm" className="h-11" pendingText="Uploading" icon={false}>Upload</SubmitButton>
       </div>
-      <p className="mt-3 text-xs text-bone/40">Tip: compress large photos before uploading. Photos linked to an event appear on that event page and in the archive.</p>
+      <p className="mt-3 text-xs text-ink/40">Tip: compress large photos before uploading. Photos linked to an event appear on that event page and in the archive.</p>
     </form>
   );
 }

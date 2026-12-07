@@ -1,61 +1,51 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 import { Toaster } from "sonner";
-import { SITE_URL } from "@/lib/utils";
+import { ORG_NAME, SITE_URL } from "@/lib/utils";
+import { fontVariables } from "./fonts";
 import "./globals.css";
 
-const anton = localFont({
-  src: "../fonts/anton.woff2",
-  variable: "--font-anton",
-  display: "swap",
-  weight: "400",
-});
-
-const archivo = localFont({
-  src: "../fonts/archivo.woff2",
-  variable: "--font-archivo",
-  display: "swap",
-  weight: "100 900",
-});
+const description =
+  "Fit For Purpose Wellness Initiative is a not-for-profit wellness initiative in Nigeria: community fitness events, health and fitness education, corporate wellness programmes and expert coaching. Home of BURN IT UP!";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "BURN IT UP! | More Than Fitness. It's a Movement.",
-    template: "%s | BURN IT UP!",
+    default: `${ORG_NAME} | Building healthier people. Stronger communities.`,
+    template: `%s | ${ORG_NAME}`,
   },
-  description:
-    "BURN IT UP! is a Nigerian fitness community platform. We empower, connect and elevate local fitness communities through events, workouts, expert talks, nutrition and community.",
-  keywords: ["BURN IT UP", "burnitup_ng", "fitness community Nigeria", "Ota fitness events", "group workouts Nigeria", "Ogun State fitness"],
+  description,
+  keywords: ["Fit For Purpose Wellness Initiative", "wellness Nigeria", "community fitness Nigeria", "corporate wellness Nigeria", "BURN IT UP", "fitness events Ota", "health and fitness seminars"],
   openGraph: {
     type: "website",
     locale: "en_NG",
-    siteName: "BURN IT UP!",
+    siteName: ORG_NAME,
     url: SITE_URL,
-    title: "BURN IT UP! | More Than Fitness. It's a Movement.",
-    description: "One community. One energy. Endless possibilities. Fitness events, workouts and community across Nigeria.",
+    title: `${ORG_NAME} | Building healthier people. Stronger communities.`,
+    description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "BURN IT UP! | More Than Fitness. It's a Movement.",
-    description: "One community. One energy. Endless possibilities.",
+    title: ORG_NAME,
+    description: "Building healthier people. Stronger communities.",
   },
   alternates: { canonical: "/" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070707",
   width: "device-width",
   initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f2ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#070707" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-NG" className={`${anton.variable} ${archivo.variable}`}>
+    <html lang="en-NG" className={fontVariables}>
       <body>
         {children}
         <Toaster
-          theme="dark"
           position="bottom-center"
           toastOptions={{
             style: { background: "#161616", border: "1px solid rgba(255,255,255,0.1)", color: "#f5f2ed", borderRadius: 2 },

@@ -45,7 +45,7 @@ export default async function AdminHome() {
     <div className="mx-auto max-w-6xl">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <p className="eyebrow text-fire">Dashboard</p>
+          <p className="eyebrow text-primary">Dashboard</p>
           <h1 className="display mt-2 text-5xl md:text-6xl">Welcome back</h1>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -55,28 +55,28 @@ export default async function AdminHome() {
         </div>
       </div>
 
-      <div className="mt-10 grid grid-cols-2 gap-px bg-white/10 md:grid-cols-3 xl:grid-cols-6">
+      <div className="mt-10 grid grid-cols-2 gap-px bg-ink/10 md:grid-cols-3 xl:grid-cols-6">
         {stats.map((s) => (
-          <Link key={s.label} href={s.href} className="group bg-coal p-5 transition-colors hover:bg-char">
-            <p className={`display text-5xl ${s.hot ? "text-fire" : ""}`}>{s.value}</p>
-            <p className="mt-2 text-xs text-bone/55 group-hover:text-bone">{s.label}</p>
+          <Link key={s.label} href={s.href} className="group bg-surface p-5 transition-colors hover:bg-surface-2">
+            <p className={`display text-5xl ${s.hot ? "text-primary" : ""}`}>{s.value}</p>
+            <p className="mt-2 text-xs text-ink/55 group-hover:text-ink">{s.label}</p>
           </Link>
         ))}
       </div>
 
       {nextEvent && (
-        <div className="mt-8 flex flex-col justify-between gap-6 border border-fire/30 bg-fire/[0.06] p-6 md:flex-row md:items-center">
+        <div className="mt-8 flex flex-col justify-between gap-6 border border-primary/30 bg-primary/[0.06] p-6 md:flex-row md:items-center">
           <div>
-            <p className="eyebrow text-fire">Next event</p>
+            <p className="eyebrow text-primary">Next event</p>
             <p className="display mt-2 text-4xl">{nextEvent.title}</p>
-            <p className="mt-1 text-sm text-bone/60">
+            <p className="mt-1 text-sm text-ink/60">
               {formatDate(nextEvent.starts_at)}, {formatTime(nextEvent.starts_at)} · {[nextEvent.venue, nextEvent.city].filter(Boolean).join(", ")}
             </p>
           </div>
           <div className="flex items-center gap-6">
             <div className="text-right">
-              <p className="display text-6xl">{nextCount}{nextEvent.capacity ? <span className="text-2xl text-bone/40">/{nextEvent.capacity}</span> : null}</p>
-              <p className="text-xs text-bone/55">registered</p>
+              <p className="display text-6xl">{nextCount}{nextEvent.capacity ? <span className="text-2xl text-ink/40">/{nextEvent.capacity}</span> : null}</p>
+              <p className="text-xs text-ink/55">registered</p>
             </div>
             <Button asChild variant="outline" size="sm"><Link href={`/admin/registrations?event=${nextEvent.id}`}>View list <ArrowRight /></Link></Button>
           </div>
@@ -86,45 +86,45 @@ export default async function AdminHome() {
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <Panel title="Latest registrations" href="/admin/registrations">
           {(recentRes.data ?? []).length ? (
-            <ul className="divide-y divide-white/10">
+            <ul className="divide-y divide-ink/10">
               {(recentRes.data ?? []).map((r) => {
                 const ev = r.events as unknown as { title: string } | null;
                 return (
                   <li key={r.id} className="flex items-center justify-between gap-4 py-3 text-sm">
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{r.full_name}</p>
-                      <p className="truncate text-xs text-bone/45">{ev?.title}</p>
+                      <p className="truncate text-xs text-ink/45">{ev?.title}</p>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="font-mono text-xs text-fire">{r.reference}</p>
-                      <p className="text-xs text-bone/40">{formatDate(r.created_at, { day: "numeric", month: "short", year: undefined })}</p>
+                      <p className="font-mono text-xs text-primary">{r.reference}</p>
+                      <p className="text-xs text-ink/40">{formatDate(r.created_at, { day: "numeric", month: "short", year: undefined })}</p>
                     </div>
                   </li>
                 );
               })}
             </ul>
           ) : (
-            <p className="py-6 text-sm text-bone/50">No registrations yet.</p>
+            <p className="py-6 text-sm text-ink/50">No registrations yet.</p>
           )}
         </Panel>
         <Panel title="Latest messages" href="/admin/messages">
           {(messagesRes.data ?? []).length ? (
-            <ul className="divide-y divide-white/10">
+            <ul className="divide-y divide-ink/10">
               {(messagesRes.data ?? []).map((m) => (
                 <li key={m.id}>
-                  <Link href={`/admin/messages/${m.id}`} className="block py-3 text-sm hover:text-fire">
+                  <Link href={`/admin/messages/${m.id}`} className="block py-3 text-sm hover:text-primary">
                     <div className="flex items-center justify-between gap-3">
                       <p className="font-semibold">{m.name}</p>
-                      <span className="eyebrow text-[0.58rem] text-bone/45">{m.enquiry_type.replace("_", " ")}</span>
+                      <span className="eyebrow text-[0.58rem] text-ink/45">{m.enquiry_type.replace("_", " ")}</span>
                     </div>
-                    <p className="mt-1 line-clamp-1 text-bone/55">{m.message}</p>
-                    {m.status === "new" && <span className="mt-1 inline-block bg-fire px-1.5 text-[0.6rem] font-bold uppercase">New</span>}
+                    <p className="mt-1 line-clamp-1 text-ink/55">{m.message}</p>
+                    {m.status === "new" && <span className="mt-1 inline-block bg-primary px-1.5 text-[0.6rem] font-bold uppercase">New</span>}
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="py-6 text-sm text-bone/50">No messages yet.</p>
+            <p className="py-6 text-sm text-ink/50">No messages yet.</p>
           )}
         </Panel>
       </div>
@@ -134,10 +134,10 @@ export default async function AdminHome() {
 
 function Panel({ title, href, children }: { title: string; href: string; children: React.ReactNode }) {
   return (
-    <section className="border hairline bg-coal p-6">
+    <section className="border hairline bg-surface p-6">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="display text-2xl">{title}</h2>
-        <Link href={href} className="eyebrow text-[0.62rem] text-bone/50 hover:text-fire">View all</Link>
+        <Link href={href} className="eyebrow text-[0.62rem] text-ink/50 hover:text-primary">View all</Link>
       </div>
       {children}
     </section>

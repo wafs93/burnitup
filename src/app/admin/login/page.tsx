@@ -37,14 +37,14 @@ function LoginForm() {
   return (
     <form onSubmit={onSubmit} className="mt-10 space-y-5">
       <div>
-        <label htmlFor="email" className="eyebrow text-bone/55">Email</label>
-        <input id="email" name="email" type="email" required autoComplete="email" className="mt-2 h-12 w-full border hairline bg-white/[0.03] px-4 focus:border-fire focus:outline-none" />
+        <label htmlFor="email" className="eyebrow text-ink/55">Email</label>
+        <input id="email" name="email" type="email" required autoComplete="email" className="mt-2 h-12 w-full border hairline bg-ink/[0.03] px-4 focus:border-primary focus:outline-none" />
       </div>
       <div>
-        <label htmlFor="password" className="eyebrow text-bone/55">Password</label>
-        <input id="password" name="password" type="password" required autoComplete="current-password" className="mt-2 h-12 w-full border hairline bg-white/[0.03] px-4 focus:border-fire focus:outline-none" />
+        <label htmlFor="password" className="eyebrow text-ink/55">Password</label>
+        <input id="password" name="password" type="password" required autoComplete="current-password" className="mt-2 h-12 w-full border hairline bg-ink/[0.03] px-4 focus:border-primary focus:outline-none" />
       </div>
-      {error && <p role="alert" className="border-l-2 border-fire bg-fire/10 px-3 py-2 text-sm">{error}</p>}
+      {error && <p role="alert" className="border-l-2 border-primary bg-primary/10 px-3 py-2 text-sm">{error}</p>}
       <Button type="submit" size="lg" className="w-full" disabled={loading}>
         {loading ? <Loader2 className="animate-spin" /> : <Lock />} Sign in
       </Button>
@@ -55,11 +55,11 @@ function LoginForm() {
 export default function AdminLoginPage() {
   return (
     <main className="grain relative flex min-h-[100svh] items-center justify-center overflow-hidden px-5">
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(40% 40% at 50% 30%, rgba(232,35,26,0.25), transparent 70%)" }} />
+      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(40% 40% at 50% 30%, color-mix(in srgb, var(--brand-primary) calc(25% * var(--glow-strength)), transparent), transparent 70%)" }} />
       <div className="relative w-full max-w-sm">
         <Logo />
         <h1 className="display mt-10 text-5xl">Team dashboard</h1>
-        <p className="mt-2 text-sm text-bone/55">Sign in to manage events, registrations and site content.</p>
+        <p className="mt-2 text-sm text-ink/55">Sign in to manage events, registrations and site content.</p>
         <Suspense>
           <LoginForm />
         </Suspense>

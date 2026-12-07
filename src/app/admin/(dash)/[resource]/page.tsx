@@ -77,9 +77,9 @@ export default async function ResourceList({
       <Suspense><FlashToast /></Suspense>
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <p className="eyebrow text-fire">{resource.group}</p>
+          <p className="eyebrow text-primary">{resource.group}</p>
           <h1 className="display mt-2 text-5xl">{resource.label}</h1>
-          {resource.description && <p className="mt-2 max-w-2xl text-sm text-bone/55">{resource.description}</p>}
+          {resource.description && <p className="mt-2 max-w-2xl text-sm text-ink/55">{resource.description}</p>}
         </div>
         <div className="flex gap-2">
           {resource.canExport && (
@@ -101,21 +101,21 @@ export default async function ResourceList({
         </Suspense>
       </div>
 
-      {error && <p className="mt-6 border-l-2 border-fire bg-fire/10 p-3 text-sm">{error.message}</p>}
+      {error && <p className="mt-6 border-l-2 border-primary bg-primary/10 p-3 text-sm">{error.message}</p>}
 
       <div className="mt-4 overflow-x-auto border hairline">
         <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="bg-coal">
+          <thead className="bg-surface">
             <tr>
               {resource.columns.map((c) => (
-                <th key={c.key} scope="col" className="eyebrow whitespace-nowrap px-4 py-3 text-[0.6rem] text-bone/45">{c.label}</th>
+                <th key={c.key} scope="col" className="eyebrow whitespace-nowrap px-4 py-3 text-[0.6rem] text-ink/45">{c.label}</th>
               ))}
               {resource.canEdit && <th className="px-4 py-3"><span className="sr-only">Actions</span></th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.06]">
+          <tbody className="divide-y divide-ink/[0.06]">
             {rows.map((row) => (
-              <tr key={row.id} className="transition-colors hover:bg-white/[0.02]">
+              <tr key={row.id} className="transition-colors hover:bg-ink/[0.02]">
                 {resource.columns.map((c) => (
                   <td key={c.key} className="max-w-xs px-4 py-3 align-middle">
                     {inlineSelect && c.key === "status" ? (
@@ -127,7 +127,7 @@ export default async function ResourceList({
                 ))}
                 {resource.canEdit && (
                   <td className="whitespace-nowrap px-4 py-3 text-right">
-                    <Link href={`/admin/${resource.key}/${row.id}`} className="eyebrow text-[0.62rem] text-bone/60 hover:text-fire">
+                    <Link href={`/admin/${resource.key}/${row.id}`} className="eyebrow text-[0.62rem] text-ink/60 hover:text-primary">
                       {resource.fields.some((f) => !f.readOnly && f.type !== "select") ? "Edit" : "Open"}
                     </Link>
                   </td>
@@ -136,10 +136,10 @@ export default async function ResourceList({
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={resource.columns.length + 1} className="px-4 py-16 text-center text-bone/50">
+                <td colSpan={resource.columns.length + 1} className="px-4 py-16 text-center text-ink/50">
                   Nothing here yet.
                   {resource.canCreate && (
-                    <> <Link href={`/admin/${resource.key}/new`} className="text-fire underline underline-offset-4">Add the first one</Link>.</>
+                    <> <Link href={`/admin/${resource.key}/new`} className="text-primary underline underline-offset-4">Add the first one</Link>.</>
                   )}
                 </td>
               </tr>
@@ -148,13 +148,13 @@ export default async function ResourceList({
         </table>
       </div>
 
-      <div className="mt-4 flex items-center justify-between text-xs text-bone/50">
+      <div className="mt-4 flex items-center justify-between text-xs text-ink/50">
         <p>{count ?? 0} total</p>
         {totalPages > 1 && (
           <div className="flex items-center gap-3">
-            {page > 1 && <Link href={`?${new URLSearchParams({ ...clean(sp), page: String(page - 1) })}`} className="hover:text-fire">Previous</Link>}
+            {page > 1 && <Link href={`?${new URLSearchParams({ ...clean(sp), page: String(page - 1) })}`} className="hover:text-primary">Previous</Link>}
             <span>Page {page} of {totalPages}</span>
-            {page < totalPages && <Link href={`?${new URLSearchParams({ ...clean(sp), page: String(page + 1) })}`} className="hover:text-fire">Next</Link>}
+            {page < totalPages && <Link href={`?${new URLSearchParams({ ...clean(sp), page: String(page + 1) })}`} className="hover:text-primary">Next</Link>}
           </div>
         )}
       </div>
@@ -177,17 +177,17 @@ function Cell({ row, col }: { row: Row; col: ColumnDef }) {
       return v ? (
         <Image src={String(v)} alt="" width={48} height={48} className="size-12 object-cover" />
       ) : (
-        <div className="size-12 bg-gradient-to-br from-fire/40 to-char" />
+        <div className="size-12 bg-gradient-to-br from-primary/40 to-surface-2" />
       );
     case "boolean":
-      return v ? <Check className="size-4 text-fire" aria-label="Yes" /> : <Minus className="size-4 text-bone/30" aria-label="No" />;
+      return v ? <Check className="size-4 text-primary" aria-label="Yes" /> : <Minus className="size-4 text-ink/30" aria-label="No" />;
     case "date":
-      return v ? <span className="whitespace-nowrap text-bone/70">{formatDate(String(v), { month: "short" })}</span> : null;
+      return v ? <span className="whitespace-nowrap text-ink/70">{formatDate(String(v), { month: "short" })}</span> : null;
     case "datetime":
-      return v ? <span className="whitespace-nowrap text-bone/70">{formatDate(String(v), { month: "short" })}, {formatTime(String(v))}</span> : null;
+      return v ? <span className="whitespace-nowrap text-ink/70">{formatDate(String(v), { month: "short" })}, {formatTime(String(v))}</span> : null;
     case "badge":
-      return v ? <span className="whitespace-nowrap border hairline px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-bone/75">{String(v).replace("_", " ")}</span> : null;
+      return v ? <span className="whitespace-nowrap border hairline px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-ink/75">{String(v).replace("_", " ")}</span> : null;
     default:
-      return <span className="line-clamp-2 text-bone/85">{v == null ? "" : String(v)}</span>;
+      return <span className="line-clamp-2 text-ink/85">{v == null ? "" : String(v)}</span>;
   }
 }

@@ -1,41 +1,147 @@
 @import "tailwindcss";
 
+/* =====================================================================
+   BRAND SYSTEM
+   Two related identities share one set of semantic tokens:
+     data-brand="ffp"       Fit For Purpose Wellness Initiative (parent)
+     data-brand="burnitup"  BURN IT UP! (programme)
+   Components only use the semantic utilities below (bg-paper, text-ink,
+   text-primary, bg-surface, border-line ...), never raw colours, so both
+   themes render correctly.
+
+     --brand-paper     page background
+     --brand-ink       main text
+     --brand-primary   buttons, links, key highlights
+     --brand-accent    secondary highlight, used sparingly
+     --brand-muted     secondary text
+     --font-display    headings
+     --font-body       body text
+
+   Fonts are loaded in src/app/fonts.ts (one place to swap them).
+   ===================================================================== */
+
+@theme inline {
+  --color-paper: var(--brand-paper);
+  --color-ink: var(--brand-ink);
+  --color-surface: var(--brand-surface);
+  --color-surface-2: var(--brand-surface-2);
+  --color-line: var(--brand-line);
+  --color-primary: var(--brand-primary);
+  --color-primary-hover: var(--brand-primary-hover);
+  --color-accent: var(--brand-accent);
+  --color-deep: var(--brand-deep);
+  --color-muted: var(--brand-muted);
+  --color-on-primary: var(--brand-on-primary);
+
+  --font-sans: var(--font-body);
+}
+
 @theme {
-  --color-ink: #070707;
-  --color-coal: #0f0f0f;
-  --color-char: #161616;
-  --color-graphite: #222222;
-  --color-steel: #8a8a8a;
-  --color-bone: #f5f2ed;
-  --color-fire: #e8231a;
-  --color-ember: #ff5a1f;
-  --color-blood: #8f120d;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* BURN IT UP!: black, fiery red, Anton. Also the default for the admin dashboard. */
+:root,
+[data-brand="burnitup"] {
+  --brand-paper: #070707;
+  --brand-ink: #f5f2ed;
+  --brand-surface: #0f0f0f;
+  --brand-surface-2: #161616;
+  --brand-line: rgb(255 255 255 / 0.09);
+  --brand-primary: #e8231a;
+  --brand-accent: #ff5a1f;
+  --brand-deep: #8f120d;
+  --brand-muted: #8a8a8a;
+  --brand-on-primary: #ffffff;
+  --brand-primary-hover: #ff5a1f;
+  --brand-glow: rgb(232 35 26 / 0.7);
 
   --font-display: var(--font-anton), "Impact", "Arial Narrow", sans-serif;
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --display-weight: 400;
+  --display-case: uppercase;
+  --display-tracking: -0.005em;
+  --display-leading: 0.88;
+  --glow-strength: 1;
+  --art-fire: block;
+  --art-calm: none;
+  color-scheme: dark;
+}
+
+/* ---------------------------------------------------------------------
+   Fit For Purpose: TEMPORARY palette and typography.
+   Calm, credible, premium wellness. Related to BURN IT UP! (its paper is
+   BURN IT UP!'s bone colour, its accent is a softened ember) but distinct.
+   Replace when the official brand colours are supplied: set them in
+   Admin > Site content > Organisation (brand_primary, brand_accent,
+   brand_ink, brand_paper). The parent layout injects those values over
+   these defaults, and surfaces, lines and muted text are derived from them.
+   --------------------------------------------------------------------- */
+[data-brand="ffp"] {
+  --brand-paper: #f5f2ec;
+  --brand-ink: #13201b;
+  --brand-primary: #1e4d40;
+  --brand-accent: #b5532f;
+
+  --brand-surface: color-mix(in srgb, var(--brand-ink) 4%, var(--brand-paper));
+  --brand-surface-2: color-mix(in srgb, var(--brand-ink) 8%, var(--brand-paper));
+  --brand-line: color-mix(in srgb, var(--brand-ink) 13%, transparent);
+  --brand-deep: color-mix(in srgb, var(--brand-primary) 70%, black);
+  --brand-muted: color-mix(in srgb, var(--brand-ink) 62%, var(--brand-paper));
+  --brand-on-primary: var(--brand-paper);
+  --brand-primary-hover: color-mix(in srgb, var(--brand-primary) 82%, black);
+  --brand-glow: color-mix(in srgb, var(--brand-primary) 35%, transparent);
+
+  --font-display: var(--font-parent-display), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-parent-body), ui-sans-serif, system-ui, sans-serif;
+
+  --display-weight: 400;
+  --display-case: none;
+  --display-tracking: -0.02em;
+  --display-leading: 1;
+  --glow-strength: 0.35;
+  --art-fire: none;
+  --art-calm: block;
+  color-scheme: light;
+}
+
+[data-brand] {
+  background: var(--brand-paper);
+  color: var(--brand-ink);
+  font-family: var(--font-body);
+}
+
+.art-fire {
+  display: var(--art-fire);
+}
+.art-calm {
+  display: var(--art-calm);
+}
+
+html:has(> body [data-brand="ffp"]) {
+  background: var(--ffp-paper, #f5f2ec);
 }
 
 @layer base {
   html {
-    background: var(--color-ink);
-    color: var(--color-bone);
+    background: var(--brand-paper);
+    color: var(--brand-ink);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
   }
   body {
-    font-family: var(--font-sans);
-    background: var(--color-ink);
+    font-family: var(--font-body);
+    background: var(--brand-paper);
     min-height: 100dvh;
   }
   ::selection {
-    background: var(--color-fire);
-    color: white;
+    background: var(--brand-primary);
+    color: var(--brand-on-primary);
   }
   :focus-visible {
-    outline: 2px solid var(--color-fire);
+    outline: 2px solid var(--brand-primary);
     outline-offset: 3px;
   }
   input,
@@ -59,14 +165,15 @@
 
 @utility display {
   font-family: var(--font-display);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: -0.005em;
-  line-height: 0.88;
+  font-weight: var(--display-weight);
+  text-transform: var(--display-case);
+  letter-spacing: var(--display-tracking);
+  line-height: var(--display-leading);
+  font-optical-sizing: auto;
 }
 
 @utility eyebrow {
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.22em;
@@ -85,12 +192,12 @@
 
 @utility text-outline {
   color: transparent;
-  -webkit-text-stroke: 1.5px rgb(245 242 237 / 0.35);
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--brand-ink) 35%, transparent);
 }
 
 @utility text-outline-fire {
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--color-fire);
+  -webkit-text-stroke: 1.5px var(--brand-primary);
 }
 
 @utility grain {
@@ -107,7 +214,12 @@
 }
 
 @utility hairline {
-  border-color: rgb(255 255 255 / 0.09);
+  border-color: var(--brand-line);
+}
+
+/* Glow helpers: brand-tinted radial light, softer in the parent theme */
+@utility glow-primary {
+  background: radial-gradient(45% 45% at 60% 40%, color-mix(in srgb, var(--brand-primary) calc(28% * var(--glow-strength)), transparent), transparent 70%);
 }
 
 @keyframes marquee {
@@ -155,15 +267,9 @@
 .prose-burn p {
   margin-bottom: 1.15em;
   line-height: 1.75;
-  color: rgb(245 242 237 / 0.78);
+  color: color-mix(in srgb, var(--brand-ink) 78%, transparent);
 }
 .prose-burn p:first-child {
-  color: var(--color-bone);
+  color: var(--brand-ink);
   font-size: 1.15em;
-}
-
-/* Hide number input spinners, nicer date input in dark UI */
-input[type="datetime-local"],
-input[type="date"] {
-  color-scheme: dark;
 }

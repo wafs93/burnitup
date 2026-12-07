@@ -36,13 +36,13 @@ export function Hero({
   const ease = [0.16, 1, 0.3, 1] as const;
 
   return (
-    <section ref={ref} className="relative flex min-h-[100svh] flex-col overflow-hidden bg-ink" aria-label="Introduction">
+    <section ref={ref} className="relative flex min-h-[100svh] flex-col overflow-hidden bg-paper" aria-label="Introduction">
       <motion.div style={{ y }} className="absolute inset-0">
         {image ? (
           <>
             <Image src={image} alt="BURN IT UP! community workout" fill priority sizes="100vw" className="object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/30" />
-            <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/55 to-paper/30" />
+            <div className="absolute inset-0 bg-gradient-to-r from-paper/80 via-transparent to-transparent" />
           </>
         ) : (
           <div className="grain absolute inset-0">
@@ -50,10 +50,10 @@ export function Hero({
               className="animate-drift absolute -inset-[20%]"
               style={{
                 background:
-                  "radial-gradient(38% 42% at 72% 58%, rgba(232,35,26,0.55), transparent 70%), radial-gradient(28% 30% at 85% 25%, rgba(255,90,31,0.25), transparent 70%), radial-gradient(60% 50% at 50% 115%, rgba(143,18,13,0.75), transparent 70%)",
+                  "radial-gradient(38% 42% at 72% 58%, color-mix(in srgb, var(--brand-primary) calc(55% * var(--glow-strength)), transparent), transparent 70%), radial-gradient(28% 30% at 85% 25%, color-mix(in srgb, var(--brand-accent) calc(25% * var(--glow-strength)), transparent), transparent 70%), radial-gradient(60% 50% at 50% 115%, color-mix(in srgb, var(--brand-deep) calc(75% * var(--glow-strength)), transparent), transparent 70%)",
               }}
             />
-            <div className="absolute right-[12%] top-1/2 h-[160%] w-40 -translate-y-1/2 rotate-[22deg] bg-gradient-to-b from-transparent via-fire/40 to-transparent blur-3xl" />
+            <div className="absolute right-[12%] top-1/2 h-[160%] w-40 -translate-y-1/2 rotate-[22deg] bg-gradient-to-b from-transparent via-primary/40 to-transparent blur-3xl" />
             <p aria-hidden className="display absolute -right-[3vw] bottom-[8vh] select-none text-[34vw] leading-[0.7] text-outline opacity-25 md:text-[26vw]">
               BURN
             </p>
@@ -68,15 +68,15 @@ export function Hero({
           transition={{ duration: 0.8, ease }}
           className="mb-6 flex items-center gap-3"
         >
-          <span className="h-px w-10 bg-fire" />
-          <span className="eyebrow text-bone/75">{eyebrow}</span>
+          <span className="h-px w-10 bg-primary" />
+          <span className="eyebrow text-ink/75">{eyebrow}</span>
         </motion.div>
 
         <h1 className="display max-w-[14ch] text-[clamp(3.6rem,13vw,12.5rem)]">
           {lines.map((line, i) => (
             <span key={i} className="block overflow-hidden pb-[0.04em]">
               <motion.span
-                className={i === 1 ? "block text-fire" : "block"}
+                className={i === 1 ? "block text-primary" : "block"}
                 initial={reduce ? false : { y: "105%" }}
                 animate={{ y: 0 }}
                 transition={{ duration: 1.1, delay: 0.15 + i * 0.12, ease }}
@@ -94,7 +94,7 @@ export function Hero({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.5, ease }}
           >
-            <p className="max-w-xl text-lg leading-relaxed text-bone/80 md:text-xl">{text}</p>
+            <p className="max-w-xl text-lg leading-relaxed text-ink/80 md:text-xl">{text}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg">
                 <Link href="/community#join">
@@ -102,7 +102,7 @@ export function Hero({
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link href="/events">Explore events</Link>
+                <Link href="/burnitup/events">Explore events</Link>
               </Button>
             </div>
           </motion.div>
@@ -116,21 +116,21 @@ export function Hero({
             >
               <Link
                 href={`/events/${featured.slug}`}
-                className="group block border border-white/15 bg-ink/60 p-5 backdrop-blur-xl transition-colors hover:border-fire md:p-6"
+                className="group block border border-ink/15 bg-paper/60 p-5 backdrop-blur-xl transition-colors hover:border-primary md:p-6"
               >
                 <div className="flex items-center justify-between gap-4">
-                  <span className="flex items-center gap-2 eyebrow text-fire">
+                  <span className="flex items-center gap-2 eyebrow text-primary">
                     <span className="relative flex size-2">
-                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-fire opacity-75" />
-                      <span className="relative inline-flex size-2 rounded-full bg-fire" />
+                      <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-75" />
+                      <span className="relative inline-flex size-2 rounded-full bg-primary" />
                     </span>
                     Next burn
                   </span>
-                  <span className="eyebrow text-bone/50">{featured.dateLabel}</span>
+                  <span className="eyebrow text-ink/50">{featured.dateLabel}</span>
                 </div>
-                <p className="display mt-4 text-3xl transition-colors group-hover:text-fire md:text-4xl">{featured.title}</p>
-                <p className="mt-2 flex items-center gap-2 text-sm text-bone/65">
-                  <MapPin className="size-4 text-fire" />
+                <p className="display mt-4 text-3xl transition-colors group-hover:text-primary md:text-4xl">{featured.title}</p>
+                <p className="mt-2 flex items-center gap-2 text-sm text-ink/65">
+                  <MapPin className="size-4 text-primary" />
                   {featured.place} · {featured.timeLabel}
                 </p>
                 <Countdown to={featured.startsAt} className="mt-5" />
@@ -141,7 +141,7 @@ export function Hero({
       </motion.div>
 
       <div className="container-x relative z-10 hidden pb-6 md:block">
-        <a href="#intro" className="inline-flex items-center gap-2 eyebrow text-bone/45 hover:text-bone">
+        <a href="#intro" className="inline-flex items-center gap-2 eyebrow text-ink/45 hover:text-ink">
           <ArrowDown className="size-3.5 animate-bounce" /> Scroll
         </a>
       </div>

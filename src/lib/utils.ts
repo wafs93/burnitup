@@ -5,8 +5,43 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://burnitup.ng").replace(/\/$/, "");
+/**
+ * Public site URL. Set NEXT_PUBLIC_SITE_URL in the environment (e.g. the official
+ * domain). Nothing else in the code names a domain, so moving domains only needs
+ * this one variable to change. Falls back to localhost for local development.
+ */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 export const TIMEZONE = "Africa/Lagos";
+
+/** Default organisation name, used where settings are not available (metadata, OG images). */
+export const ORG_NAME = "Fit For Purpose Wellness Initiative";
+export const ORG_SHORT_NAME = "Fit For Purpose";
+
+/** Settings values that start with "[Placeholder" are shown with a visible label until replaced. */
+export function isPlaceholder(value: string | null | undefined) {
+  return /^\s*\[placeholder/i.test(value ?? "");
+}
+
+/** Strip the "[Placeholder: ...]" wrapper for display inside a labelled placeholder box. */
+export function placeholderText(value: string) {
+  return value.replace(/^\s*\[placeholder:?\s*/i, "").replace(/\]\s*$/, "");
+}
+
+/** One item per line (values, objectives). */
+export function lines(text: string | null | undefined) {
+  return (text ?? "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+}
+
+/** Accept only plain colour values from settings before injecting them as CSS variables. */
+export function safeColor(value: string | null | undefined) {
+  const v = (value ?? "").trim();
+  if (/^#[0-9a-f]{3,8}$/i.test(v)) return v;
+  if (/^(rgb|rgba|hsl|hsla|oklch|oklab)\([\d\s.,%/+-]+\)$/i.test(v)) return v;
+  return null;
+}
 
 export function slugify(input: string) {
   return input

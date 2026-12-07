@@ -72,6 +72,7 @@ export async function registerForEvent(_prev: ActionState, formData: FormData): 
       REGISTRATION_CLOSED: "Registration for this event is closed.",
       EVENT_PASSED: "This event has already taken place.",
       EVENT_FULL: "This event is fully booked.",
+      EVENT_CANCELLED: "This event has been cancelled.",
     };
     const key = Object.keys(known).find((k) => msg.includes(k));
     if (!key) console.error("[registerForEvent]", error);
@@ -127,7 +128,7 @@ export async function submitContact(_prev: ActionState, formData: FormData): Pro
     console.error("[submitContact]", error);
     return { ok: false, message: "We could not send your message. Please try again." };
   }
-  return { ok: true, message: "Message received. The BURN IT UP! team will get back to you." };
+  return { ok: true, message: "Message received. The team will get back to you." };
 }
 
 // ---------------------------------------------------------------
@@ -192,7 +193,7 @@ export async function joinCommunity(_prev: ActionState, formData: FormData): Pro
   }
   return {
     ok: true,
-    message: error ? "You're already part of the movement. See you at the next burn." : "Welcome to the movement. We'll keep you posted on the next burn.",
+    message: error ? "You're already part of the community. See you at the next event." : "Welcome to the community. We'll keep you posted on events and programmes.",
   };
 }
 
@@ -225,4 +226,53 @@ export async function submitTestimonial(_prev: ActionState, formData: FormData):
     return { ok: false, message: "We could not send your story. Please try again." };
   }
   return { ok: true, message: "Thank you. Your story will appear once the team has reviewed it." };
+}
+
+// ---------------------------------------------------------------
+// Corporate wellness enquiry
+// ---------------------------------------------------------------
+const corporateSchema = z.object({
+  organisation_name: z.string().min(2, "Enter your organisation's name.").max(160),
+  contact_name: z.string().min(2, "Enter the contact person's name.").max(120),
+  email: z.string().email("Enter a valid email address."),
+  phone: z.union([z.literal(""), z.string().regex(phoneRe, "Enter a valid phone number.")]),
+  programme_type: z.string().min(1, "Choose a programme type.").max(160),
+  team_size: z.string().max(40, "Keep this short, e.g. 50 or 20 to 50."),
+  message: z.string().min(10, "Tell us a little more (at least 10 characters).").max(4000),
+});
+
+export async function submitCorporateEnquiry(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (isBot(formData)) return { ok: true, message: "Enquiry sent." };
+  if (!supabaseConfigured) return NOT_CONNECTED;
+
+  const parsed = corporateSchema.safeParse({
+    organisation_name: str(formData, "organisation_name"),
+    contact_name: str(formData, "contact_name"),
+    email: str(formData, "email"),
+    phone: str(formData, "phone"),
+    programme_type: str(formData, "programme_type"),
+    team_size: str(formData, "team_size"),
+    message: str(formData, "message"),
+  });
+  if (!parsed.success) {
+    return { ok: false, message: "Please check the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
+  }
+
+  const { error } = await createPublicClient()
+    .from("corporate_enquiries")
+    .insert({
+      ...parsed.data,
+      email: parsed.data.email.toLowerCase(),
+      phone: parsed.data.phone || null,
+      team_size: parsed.data.team_size || null,
+    });
+  if (error) {
+    console.error("[submitCorporateEnquiry]", error);
+    return { ok: false, message: "We could not send your enquiry. Please try again." };
+  }
+  return {
+    ok: true,
+    message: "Thank you. Your enquiry has reached our corporate wellness team, and we will be in touch to plan next steps.",
+    data: { organisation: parsed.data.organisation_name },
+  };
 }

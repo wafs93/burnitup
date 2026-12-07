@@ -2,9 +2,36 @@
  * Preview content used only when Supabase environment variables are not set.
  * It mirrors supabase/seed.sql so the site can be previewed before the database is connected.
  */
-import type { Article, Coach, EventWithRelations, Partner, Settings, Workout } from "./types";
+import type { Article, Coach, CorporateService, EventCategory, EventWithRelations, Partner, Programme, Settings, Workout } from "./types";
 
 export const fallbackSettings: Settings = {
+  // Organisation (parent site)
+  org_name: "Fit For Purpose Wellness Initiative",
+  org_short_name: "Fit For Purpose",
+  org_logo_url: "",
+  org_tagline: "[Placeholder: official tagline to be supplied]",
+  org_overview: "[Placeholder: official overview of Fit For Purpose Wellness Initiative to be supplied]",
+  org_mission: "[Placeholder: official mission to be supplied]",
+  org_vision: "[Placeholder: official vision to be supplied]",
+  org_values: "[Placeholder: value 1 to be supplied]\n[Placeholder: value 2 to be supplied]\n[Placeholder: value 3 to be supplied]",
+  org_objectives: "[Placeholder: objective 1 to be supplied]\n[Placeholder: objective 2 to be supplied]\n[Placeholder: objective 3 to be supplied]",
+  home_hero_headline: "BUILDING HEALTHIER PEOPLE. STRONGER COMMUNITIES.",
+  home_hero_text:
+    "Fit For Purpose Wellness Initiative is a not-for-profit bringing people together through community fitness events, health and fitness education, corporate wellness programmes and expert coaching.",
+  home_hero_image: "",
+  corporate_headline: "HEALTHIER TEAMS. STRONGER ORGANISATIONS.",
+  corporate_intro:
+    "We design and deliver fitness and wellness programmes for organisations: group fitness, cardio sessions, wellness activities, seminars and events that help teams feel and work better.",
+  corporate_hero_image: "",
+  corporate_faqs:
+    "[Placeholder: question 1]\n[Placeholder: answer to be supplied by the organisation]\n\n[Placeholder: question 2]\n[Placeholder: answer to be supplied by the organisation]",
+  final_cta_headline: "YOUR WELLNESS JOURNEY STARTS HERE.",
+  brand_primary: "",
+  brand_accent: "",
+  brand_ink: "",
+  brand_paper: "",
+
+  // BURN IT UP! programme
   logo_url: "",
   brand_description:
     "We are a fitness platform, building a fitness community. We empower, connect, and elevate the local fitness communities wherever we go.",
@@ -55,14 +82,14 @@ export const fallbackCoaches: Coach[] = [
   coach("c1", "Coach LALERE", "coach-lalere", { sort_order: 1 }),
   coach("c2", "Coach GAGZY", "coach-gagzy", { sort_order: 2 }),
   coach("c3", "Nutrition Expert", "nutrition-expert-placeholder", {
-    role_type: "expert",
+    role_type: "nutrition_expert",
     specialisation: "Nutrition and healthy eating",
     bio: "Placeholder profile. Replace with a confirmed nutrition professional from the admin dashboard.",
     is_placeholder: true,
     sort_order: 10,
   }),
   coach("c4", "Wellness Professional", "wellness-professional-placeholder", {
-    role_type: "expert",
+    role_type: "wellness_professional",
     specialisation: "Wellness and recovery",
     bio: "Placeholder profile. Replace with a confirmed wellness professional from the admin dashboard.",
     is_placeholder: true,
@@ -76,6 +103,61 @@ export const fallbackCoaches: Coach[] = [
     sort_order: 12,
   }),
 ];
+
+const programme = (id: string, slug: string, name: string, tagline: string, summary: string, description: string, sort: number, extra: Partial<Programme> = {}): Programme => ({
+  id,
+  slug,
+  name,
+  tagline,
+  summary,
+  description,
+  hero_image: null,
+  logo: null,
+  accent_color: null,
+  theme: "custom",
+  has_dedicated_page: false,
+  sort_order: sort,
+  published: true,
+  is_placeholder: true,
+  ...extra,
+});
+
+export const fallbackProgrammes: Programme[] = [
+  programme(
+    "pr1",
+    "burnitup",
+    "BURN IT UP!",
+    "More than fitness. It's a movement.",
+    "High-energy community workouts and special-edition fitness events that bring people together to train.",
+    "BURN IT UP! is a fitness platform built around people. We bring fitness lovers together in shared spaces, create workouts that welcome every level, and back local fitness communities so they can grow wherever we go.",
+    1,
+    { theme: "burnitup", has_dedicated_page: true, is_placeholder: false, accent_color: "#e8231a" }
+  ),
+  programme("pr2", "community-walks", "Community Walks", "Walk together, start together.", "Organised group walks open to every fitness level.", "Community walks are organised group walks that make it easy for anyone to get moving. Placeholder description: replace with confirmed programme details from the admin dashboard.", 2),
+  programme("pr3", "health-fitness-seminars", "Health & Fitness Seminars", "Learn from people who know.", "Seminars, awareness programmes and expert talks on health and fitness.", "Health and fitness seminars bring qualified speakers and the community together to learn about exercise, health and wellbeing. Placeholder description: replace with confirmed programme details from the admin dashboard.", 3),
+  programme("pr4", "group-cardio-classes", "Group Cardio Classes", "Raise your heart rate with the group.", "Coach-led group cardio sessions for all levels.", "Group cardio classes are coach-led sessions where people train together at their own pace. Placeholder description: replace with confirmed programme details from the admin dashboard.", 4),
+  programme("pr5", "corporate-wellness", "Corporate Wellness Programmes", "Wellness that works at work.", "Fitness and wellness programmes delivered for organisations and their teams.", "Corporate wellness programmes bring group fitness, wellness activities and health education into the workplace. Placeholder description: replace with confirmed programme details from the admin dashboard.", 5),
+  programme("pr6", "nutrition-wellness-education", "Nutrition & Wellness Education", "Practical knowledge for everyday health.", "Education on healthy eating and wellbeing, shared by qualified professionals.", "Nutrition and wellness education shares practical, general guidance on healthy eating and wellbeing. Placeholder description: replace with confirmed programme details from the admin dashboard.", 6),
+];
+
+export const fallbackCategories: EventCategory[] = [
+  ["burnitup-event", "BURN IT UP! Event"],
+  ["community-walk", "Community Walk"],
+  ["fitness-seminar", "Fitness Seminar"],
+  ["group-cardio-class", "Group Cardio Class"],
+  ["corporate-wellness-event", "Corporate Wellness Event"],
+  ["special-edition", "Special Edition"],
+  ["other", "Other"],
+].map(([slug, name], i) => ({ id: `cat${i + 1}`, slug, name, sort_order: i + 1 }));
+
+export const fallbackCorporateServices: CorporateService[] = [
+  ["Corporate group fitness", "Coach-led group fitness sessions for teams, at your workplace or a venue nearby."],
+  ["Employee cardio sessions", "Energising cardio sessions that colleagues can join whatever their fitness level."],
+  ["Workplace wellness activities", "Activities that encourage movement, rest and healthier habits during the working week."],
+  ["Organised fitness events", "Planned and delivered fitness events for staff, from team days to company-wide challenges."],
+  ["Health and fitness seminars", "Talks and seminars from qualified professionals on fitness, nutrition and wellbeing."],
+  ["Corporate wellness engagement programmes", "Ongoing programmes that keep teams engaged with their health over weeks or months."],
+].map(([title, description], i) => ({ id: `cs${i + 1}`, title, description, image: null, sort_order: i + 1, published: true, is_placeholder: true }));
 
 export const fallbackPartners: Partner[] = [
   {
@@ -133,8 +215,15 @@ export const fallbackEvents: EventWithRelations[] = [
     is_featured: true,
     published: true,
     is_placeholder: false,
+    programme_id: "pr1",
+    category_id: "cat6",
+    status: "scheduled",
+    registration_info: null,
+    is_paid: false,
     coaches: [fallbackCoaches[0], fallbackCoaches[1]],
     partners: fallbackPartners,
+    programme: fallbackProgrammes[0],
+    category_ref: fallbackCategories[5],
   },
 ];
 
@@ -151,6 +240,7 @@ const workout = (id: string, title: string, slug: string, category: string, desc
   sort_order: sort,
   published: true,
   is_placeholder: true,
+  programme_id: "pr1",
 });
 
 export const fallbackWorkouts: Workout[] = [

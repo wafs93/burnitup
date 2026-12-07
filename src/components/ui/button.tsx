@@ -8,12 +8,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        fire: "bg-fire text-white hover:bg-ember shadow-[0_0_0_0_rgba(232,35,26,0.5)] hover:shadow-[0_10px_40px_-10px_rgba(232,35,26,0.7)]",
-        outline: "border border-bone/30 text-bone hover:border-bone hover:bg-bone hover:text-ink",
-        ghost: "text-bone hover:text-fire",
-        light: "bg-bone text-ink hover:bg-white",
-        subtle: "bg-white/5 text-bone hover:bg-white/10 border border-white/10",
-        danger: "bg-transparent border border-fire/50 text-fire hover:bg-fire hover:text-white",
+        primary: "bg-primary text-on-primary hover:bg-primary-hover hover:shadow-[0_10px_40px_-12px_var(--brand-glow)]",
+        outline: "border border-ink/30 text-ink hover:border-ink hover:bg-ink hover:text-paper",
+        ghost: "text-ink hover:text-primary",
+        light: "bg-ink text-paper hover:bg-ink/85",
+        subtle: "bg-ink/5 text-ink hover:bg-ink/10 border border-ink/10",
+        danger: "bg-transparent border border-primary/50 text-primary hover:bg-primary hover:text-on-primary",
       },
       size: {
         sm: "h-9 px-4 text-[0.68rem]",
@@ -22,7 +22,7 @@ const buttonVariants = cva(
         icon: "h-10 w-10",
       },
     },
-    defaultVariants: { variant: "fire", size: "md" },
+    defaultVariants: { variant: "primary", size: "md" },
   }
 );
 

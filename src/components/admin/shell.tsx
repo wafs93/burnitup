@@ -81,7 +81,7 @@ export function AdminShell({ children, email, badges }: { children: React.ReactN
     <nav className="flex flex-1 flex-col gap-7 overflow-y-auto px-4 py-6" aria-label="Admin">
       {GROUPS.map((g) => (
         <div key={g.title}>
-          <p className="eyebrow mb-2 px-3 text-[0.6rem] text-bone/35">{g.title}</p>
+          <p className="eyebrow mb-2 px-3 text-[0.6rem] text-ink/35">{g.title}</p>
           <ul className="space-y-0.5">
             {g.items.map((item) => {
               const Icon = item.icon;
@@ -92,12 +92,12 @@ export function AdminShell({ children, email, badges }: { children: React.ReactN
                     href={item.href}
                     className={cn(
                       "flex items-center gap-3 px-3 py-2 text-sm transition-colors",
-                      active(item.href) ? "bg-fire/15 text-bone [&_svg]:text-fire" : "text-bone/60 hover:bg-white/5 hover:text-bone"
+                      active(item.href) ? "bg-primary/15 text-ink [&_svg]:text-primary" : "text-ink/60 hover:bg-ink/5 hover:text-ink"
                     )}
                   >
                     <Icon className="size-4" />
                     <span className="flex-1">{item.label}</span>
-                    {count > 0 && <span className="min-w-5 bg-fire px-1.5 text-center text-[0.65rem] font-bold leading-5 text-white">{count}</span>}
+                    {count > 0 && <span className="min-w-5 bg-primary px-1.5 text-center text-[0.65rem] font-bold leading-5 text-on-primary">{count}</span>}
                   </Link>
                 </li>
               );
@@ -110,12 +110,12 @@ export function AdminShell({ children, email, badges }: { children: React.ReactN
 
   const footer = (
     <div className="border-t hairline p-4">
-      <Link href="/" target="_blank" className="flex items-center gap-2 px-3 py-2 text-sm text-bone/60 hover:text-bone">
+      <Link href="/" target="_blank" className="flex items-center gap-2 px-3 py-2 text-sm text-ink/60 hover:text-ink">
         <ExternalLink className="size-4" /> View website
       </Link>
-      <p className="truncate px-3 pt-2 text-xs text-bone/40">{email}</p>
+      <p className="truncate px-3 pt-2 text-xs text-ink/40">{email}</p>
       <form action={signOut}>
-        <button className="mt-1 flex w-full items-center gap-2 px-3 py-2 text-sm text-bone/60 hover:text-fire">
+        <button className="mt-1 flex w-full items-center gap-2 px-3 py-2 text-sm text-ink/60 hover:text-primary">
           <LogOut className="size-4" /> Sign out
         </button>
       </form>
@@ -123,14 +123,14 @@ export function AdminShell({ children, email, badges }: { children: React.ReactN
   );
 
   return (
-    <div className="min-h-[100svh] bg-ink lg:grid lg:grid-cols-[16rem_1fr]">
-      <aside className="sticky top-0 hidden h-[100svh] flex-col border-r hairline bg-coal lg:flex">
+    <div className="min-h-[100svh] bg-paper lg:grid lg:grid-cols-[16rem_1fr]">
+      <aside className="sticky top-0 hidden h-[100svh] flex-col border-r hairline bg-surface lg:flex">
         <div className="border-b hairline px-6 py-5"><Link href="/admin"><Logo size="sm" /></Link></div>
         {nav}
         {footer}
       </aside>
 
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b hairline bg-coal/95 px-4 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b hairline bg-surface/95 px-4 backdrop-blur lg:hidden">
         <Link href="/admin"><Logo size="sm" /></Link>
         <button onClick={() => setOpen(true)} aria-label="Open menu" className="flex size-10 items-center justify-center"><Menu className="size-5" /></button>
       </header>
@@ -138,7 +138,7 @@ export function AdminShell({ children, email, badges }: { children: React.ReactN
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-coal">
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-surface">
             <div className="flex items-center justify-between border-b hairline px-5 py-4">
               <Logo size="sm" />
               <button onClick={() => setOpen(false)} aria-label="Close menu" className="flex size-10 items-center justify-center"><X className="size-5" /></button>

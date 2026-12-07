@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <main className="flex min-h-[100svh] items-center justify-center px-6">
         <div className="max-w-lg border hairline p-8">
           <h1 className="display text-4xl">Connect Supabase</h1>
-          <p className="mt-3 text-bone/65">Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to your environment, run supabase/schema.sql and seed.sql, then reload. Full steps are in README.md.</p>
+          <p className="mt-3 text-ink/65">Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to your environment, run supabase/schema.sql and seed.sql, then reload. Full steps are in README.md.</p>
         </div>
       </main>
     );
@@ -36,7 +36,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <main className="flex min-h-[100svh] items-center justify-center px-6">
         <div className="max-w-lg border hairline p-8">
           <h1 className="display text-4xl">No admin access</h1>
-          <p className="mt-3 text-bone/65">
+          <p className="mt-3 text-ink/65">
             You are signed in as {user.email}, but this account is not on the admin list. Ask the site owner to add you (see README.md, step 4).
           </p>
           <form action={signOut} className="mt-6"><Button variant="outline">Sign out</Button></form>

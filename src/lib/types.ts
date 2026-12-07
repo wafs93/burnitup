@@ -1,10 +1,59 @@
 export type Settings = Record<string, string>;
 
+export type ProgrammeTheme = "parent" | "burnitup" | "custom";
+
+export type Programme = {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string | null;
+  summary: string | null;
+  description: string | null;
+  hero_image: string | null;
+  logo: string | null;
+  accent_color: string | null;
+  theme: ProgrammeTheme;
+  has_dedicated_page: boolean;
+  sort_order: number;
+  published: boolean;
+  is_placeholder: boolean;
+};
+
+export type EventCategory = {
+  id: string;
+  slug: string;
+  name: string;
+  sort_order: number;
+};
+
+export type EventStatus = "scheduled" | "postponed" | "cancelled" | "completed";
+
+export type CorporateService = {
+  id: string;
+  title: string;
+  description: string | null;
+  image: string | null;
+  sort_order: number;
+  published: boolean;
+  is_placeholder: boolean;
+};
+
+export type CorporateClient = {
+  id: string;
+  name: string;
+  logo: string | null;
+  description: string | null;
+  website: string | null;
+  confirmed: boolean;
+  published: boolean;
+  sort_order: number;
+};
+
 export type Coach = {
   id: string;
   name: string;
   slug: string;
-  role_type: "coach" | "expert" | "speaker";
+  role_type: "coach" | "expert" | "speaker" | "nutrition_expert" | "wellness_professional";
   photo: string | null;
   bio: string | null;
   specialisation: string | null;
@@ -20,7 +69,7 @@ export type Partner = {
   id: string;
   name: string;
   slug: string;
-  tier: "event_partner" | "sponsor" | "partner";
+  tier: "event_partner" | "sponsor" | "partner" | "corporate_partner" | "community_partner" | "wellness_collaboration";
   logo: string | null;
   description: string | null;
   announcement: string | null;
@@ -28,6 +77,11 @@ export type Partner = {
   instagram: string | null;
   sort_order: number;
   published: boolean;
+  programme_id?: string | null;
+};
+
+export type PartnerWithEvents = Partner & {
+  events: Pick<EventRow, "id" | "slug" | "title" | "starts_at">[];
 };
 
 export type EventRow = {
@@ -53,11 +107,18 @@ export type EventRow = {
   is_featured: boolean;
   published: boolean;
   is_placeholder: boolean;
+  programme_id: string | null;
+  category_id: string | null;
+  status: EventStatus;
+  registration_info: string | null;
+  is_paid: boolean;
 };
 
 export type EventWithRelations = EventRow & {
   coaches: Coach[];
   partners: Partner[];
+  programme: Programme | null;
+  category_ref: EventCategory | null;
 };
 
 export type Talk = {
@@ -87,6 +148,7 @@ export type Workout = {
   sort_order: number;
   published: boolean;
   is_placeholder: boolean;
+  programme_id?: string | null;
 };
 
 export type Article = {
@@ -112,6 +174,7 @@ export type Story = {
   video_url: string | null;
   published: boolean;
   created_at: string;
+  programme_id?: string | null;
 };
 
 export type Testimonial = {
@@ -121,6 +184,7 @@ export type Testimonial = {
   context: string | null;
   photo: string | null;
   approved: boolean;
+  programme_id?: string | null;
 };
 
 export type GalleryImage = {
@@ -131,6 +195,7 @@ export type GalleryImage = {
   event_id: string | null;
   link_url: string | null;
   sort_order: number;
+  programme_id?: string | null;
 };
 
 export type ActionState = {
