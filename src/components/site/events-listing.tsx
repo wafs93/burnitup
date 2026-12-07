@@ -156,7 +156,7 @@ function ChipRow({ label, children }: { label: string; children: React.ReactNode
   return (
     <div className="flex items-center gap-3">
       <span className="eyebrow w-20 shrink-0 text-[0.62rem] text-ink/50">{label}</span>
-      <div className="-my-1 flex gap-2 overflow-x-auto py-1 [scrollbar-width:none]">{children}</div>
+      <div className="-my-1 flex gap-2 overflow-x-auto py-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible">{children}</div>
     </div>
   );
 }

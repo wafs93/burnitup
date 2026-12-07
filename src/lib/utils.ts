@@ -8,9 +8,12 @@ export function cn(...inputs: ClassValue[]) {
 /**
  * Public site URL. Set NEXT_PUBLIC_SITE_URL in the environment (e.g. the official
  * domain). Nothing else in the code names a domain, so moving domains only needs
- * this one variable to change. Falls back to localhost for local development.
+ * this one variable to change. Without it, Vercel deployments use their own deployment
+ * URL (server side only) and local development uses localhost.
  */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")
+).replace(/\/$/, "");
 export const TIMEZONE = "Africa/Lagos";
 
 /** Default organisation name, used where settings are not available (metadata, OG images). */

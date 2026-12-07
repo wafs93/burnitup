@@ -257,9 +257,9 @@ export default async function BurnItUpPage() {
       {/* 5. THE COMMUNITY */}
       <section className="py-24 md:py-36" aria-labelledby="community-title">
         <div className="container-x">
-          <div className="mb-14 grid gap-8 md:grid-cols-12 md:items-end">
-            <SectionHeading index="05" eyebrow="The community" title={<span id="community-title">{settings.community_headline}</span>} className="md:col-span-8" />
-            <div className="md:col-span-4 md:text-right">
+          <div className="mb-14 grid gap-8 lg:grid-cols-12 lg:items-end">
+            <SectionHeading index="05" eyebrow="The community" title={<span id="community-title">{settings.community_headline}</span>} className="lg:col-span-8" />
+            <div className="lg:col-span-4 lg:text-right">
               <Button asChild variant="outline"><Link href="/community">Inside the community <ArrowRight /></Link></Button>
             </div>
           </div>

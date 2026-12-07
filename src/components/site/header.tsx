@@ -247,7 +247,7 @@ export function BurnHeader({
       >
         <div className={cn("overflow-hidden border-b hairline transition-all duration-500", scrolled ? "max-h-0 border-transparent" : "max-h-10")}>
           <div className="container-x flex h-8 items-center justify-between gap-4">
-            <p className="eyebrow truncate text-[0.6rem] text-ink/60">A {parentName} initiative</p>
+            <p className="eyebrow truncate text-[0.6rem] text-ink/60">Part of {parentName}</p>
             <Link href="/" className="inline-flex shrink-0 items-center gap-1.5 eyebrow text-[0.6rem] text-ink/60 transition-colors hover:text-primary">
               <ArrowLeft className="size-3" /> <span className="hidden sm:inline">Visit</span> Fit For Purpose
             </Link>

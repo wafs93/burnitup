@@ -1,6 +1,6 @@
-# BURN IT UP! Website
+# Fit For Purpose Wellness Initiative
 
-Fitness community platform for BURN IT UP! (@burnitup_ng).
+Official website of the Fit For Purpose Wellness Initiative, a not-for-profit wellness organisation, and home of its programmes, including BURN IT UP! (@burnitup_ng).
 Next.js 15, TypeScript, Tailwind CSS v4, Supabase (Postgres, Auth, Storage), Framer Motion. Deploys to Vercel.
 
 ## 1. Install and run locally
@@ -11,112 +11,154 @@ cp .env.example .env.local   # then fill in the Supabase keys
 npm run dev
 ```
 
-Without Supabase keys the public site still runs with the confirmed starting content (preview mode). Forms and the dashboard need Supabase.
+Without Supabase keys the public site still runs with the starting content (preview mode). Forms and the dashboard need Supabase.
 
 ## 2. Set up Supabase
+
+### New project
 
 1. Create a project at supabase.com.
 2. SQL Editor > New query > paste `supabase/schema.sql` > Run.
 3. New query > paste `supabase/seed.sql` > Run.
 4. Project Settings > API: copy the Project URL and anon key into `.env.local`.
 
-## 3. Create the first admin
+`schema.sql` already includes everything in the migrations. Do not run the migrations on a new project.
 
-1. Supabase > Authentication > Users > Add user (email and password, auto confirm).
-2. SQL Editor, run (with the real email):
+### Existing BURN IT UP! project (upgrade)
+
+The live database was created from the original `schema.sql`. Upgrade it with the migration, which only adds tables, columns, policies and settings. It never drops or overwrites existing content.
+
+1. Back up first: Supabase > Database > Backups (download or confirm a recent backup), or run
+   `pg_dump "$DATABASE_URL" --no-owner --format=custom --file=backup-before-002.dump`.
+2. SQL Editor > New query > paste `supabase/migrations/002_fit_for_purpose.sql` > Run.
+3. Check: `select slug, name from public.programmes;` returns six programmes, and the Christmas Edition event has a programme and category.
+
+The migration is safe to run more than once.
+
+## 3. Admin access
+
+Admins have a role:
+
+- **Owner**: everything, including changing admin roles, deleting submissions (messages, enquiries, registrations, members, subscribers) and deleting media files.
+- **Editor**: manages content, events, programmes and enquiries, but cannot delete submissions or media, or manage admins.
+
+Existing admins become owners when the migration runs.
+
+To add an admin:
+
+1. Supabase > Authentication > Users > Invite user (or Add user with auto confirm).
+2. SQL Editor, run (with the real email and role):
 
 ```sql
-insert into public.admins (user_id, email)
-select id, email from auth.users where email = 'admin@example.com';
+insert into public.admins (user_id, email, role)
+select id, email, 'editor' from auth.users where email = 'admin@example.com'
+on conflict (user_id) do update set role = excluded.role;
 ```
 
-3. Sign in at `/admin/login`.
-
-To add more admins later, create the user and run the same insert.
+3. They sign in at `/admin/login`. Owners can change roles later in Admin > Settings > Admins.
 
 ## 4. Deploy to Vercel
 
-```bash
-npx vercel
-```
-
-Add these environment variables in Vercel (Settings > Environment Variables):
+Environment variables (Vercel > Settings > Environment Variables):
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `NEXT_PUBLIC_SITE_URL` (the live domain, e.g. https://burnitup.ng)
+- `NEXT_PUBLIC_SITE_URL`: the live domain, e.g. `https://example.org`. Used for canonical URLs, the sitemap, Open Graph and structured data. There is no hard-coded domain.
 
 In Supabase > Authentication > URL Configuration, set the Site URL to the live domain.
 
 ## Pages
 
+### Fit For Purpose (parent organisation)
+
 | Route | Purpose |
 | --- | --- |
-| `/` | Home: hero, intro, experiences, upcoming events, partners, community, coaches, join, Instagram |
-| `/about` | Philosophy, values, what we do |
-| `/events` | Upcoming events, category filter, registration, event archive |
-| `/events/[slug]` | Event detail: date, venue, coaches, partners, schedule, gallery, video, registration, FAQ |
-| `/events/[slug]/confirmed` | Registration confirmation with booking reference and calendar link |
-| `/workouts` | Programme directory with category and level filters |
-| `/experts` | Coaches, experts, guest speakers, upcoming and past talks |
+| `/` | Homepage: hero, about, initiatives, upcoming events, corporate wellness, coaches, nutrition, community, partners, call to action |
+| `/about` | Overview, mission, vision, values, objectives (from Admin > Organisation) |
+| `/initiatives` | All programmes |
+| `/initiatives/[slug]` | Programme page (BURN IT UP! redirects to `/burnitup`) |
+| `/events` | Events across all programmes, filter by programme, category and status |
+| `/events/[slug]` | Event detail. BURN IT UP! events use the BURN IT UP! look, others use the parent look |
+| `/events/[slug]/confirmed` | Registration confirmation |
+| `/corporate-wellness` | Corporate services, how it works, formats, FAQ, enquiry form |
+| `/coaches` | Coaches, nutrition experts, wellness professionals, guest speakers, talks |
 | `/nutrition`, `/nutrition/[slug]` | Articles and wellness resources |
-| `/community` | Community story, gallery, testimonials, membership registration |
-| `/partners` | Partners and sponsors, corporate enquiry form |
-| `/contact` | Contact form with enquiry types, Instagram and WhatsApp |
-| `/admin` | Team dashboard |
+| `/community` | Stories, gallery, testimonials, membership |
+| `/partners` | Partners, sponsors, collaborations, partnership enquiry |
+| `/contact` | Contact form |
 
-## Admin dashboard
+### BURN IT UP! (programme)
 
-- Dashboard overview: upcoming events, registrations, members, subscribers, new messages, testimonials to review
-- Events: create, edit, delete; coaches and partners per event; capacity; open or close registration; featured event
-- Registrations: search, filter by event, mark attended or cancelled, export CSV
-- Workouts, Talks, Nutrition articles, Community stories
-- Coaches & experts: name, photo, biography, specialisation, certifications, social links
-- Partners & sponsors: logo, description, announcement, type
-- Testimonials: visitors submit from the site, nothing shows until approved
-- Photo gallery: bulk upload into Community, Event or Instagram albums
-- Site content: official logo, homepage text and photos, contact details, social links, WhatsApp number
-- Messages, Members, Newsletter: view, search, export CSV
-
-## Content to confirm with BURN IT UP!
-
-Content not confirmed by the business is either left out or marked as sample.
-
-| Item | Status |
+| Route | Purpose |
 | --- | --- |
-| Official logo | Upload in Admin > Site content. A temporary wordmark shows until then. |
-| Photography | Image slots show a branded "Photo slot" panel until real photos are uploaded. |
-| Christmas Edition event | Confirmed details loaded. Add the promo flyer as the event cover image. |
-| Coach LALERE, Coach GAGZY | Names confirmed. Add photos, bios, specialisations and certifications. |
-| FitForPurpose, Market Square | Shown as event partners of the Christmas Edition only. Add logos. |
-| Workouts | Six proposed categories, marked "Sample". Replace with confirmed programmes. |
-| Expert and speaker profiles | Three placeholder profiles, marked "Sample". |
-| Nutrition articles | Three general sample articles, marked "Sample". Replace with expert-reviewed content. |
-| Testimonials, community stories, talks | Empty until real content is added. |
-| Email, phone, WhatsApp, address | Blank and hidden. Add in Admin > Site content when confirmed. |
-| Event pricing | Registration is free. No payment flow was built. |
+| `/burnitup` | Programme page: hero, upcoming burns, how to register, workouts, coaches, partners, past burns |
+| `/burnitup/events` | BURN IT UP! events only |
+| `/burnitup/workouts` | Workout directory |
 
-Untick "Mark as sample content" on any item once it has been replaced with real information.
+Redirects: `/experts` > `/coaches`, `/workouts` > `/burnitup/workouts`, `/initiatives/burnitup` > `/burnitup`.
+
+## Admin dashboard (`/admin`)
+
+- **Overview**: upcoming events across programmes, registrations, new corporate enquiries, new messages, members, subscribers, testimonials to review
+- **Organisation**: name, logo, overview, mission, vision, values, objectives, brand colours; parent homepage text and photos
+- **Events**: events (programme, category, status, registration information, paid flag; filter by programme and status), registrations (filter by event or programme, CSV), event categories
+- **Programmes**: programmes, BURN IT UP! page content, workouts
+- **Corporate**: enquiries (status, internal notes, CSV, new-count badge), services, confirmed clients, corporate page content
+- **People**: coaches and experts, talks, partners
+- **Content**: nutrition and wellness articles, media library (copy URLs; owners can delete)
+- **Community**: members, stories, testimonials, photo gallery
+- **Inbox**: messages, newsletter
+- **Settings**: contact and social links, admins (owners only)
+
+Gallery photos, stories, testimonials, workouts and partners can belong to a programme or to Fit For Purpose as a whole.
+
+## Brand
+
+- The parent site uses `data-brand="ffp"`, BURN IT UP! uses `data-brand="burnitup"`. Colours and fonts are CSS variables in `src/app/globals.css` (`--brand-ink`, `--brand-paper`, `--brand-primary`, `--brand-accent`, `--brand-muted`, `--font-display`, `--font-body`).
+- The parent palette and display font (Fraunces) are temporary. Set official colours in Admin > Organisation > Brand colours, or change the `[data-brand="ffp"]` block. Fonts are loaded in `src/app/fonts.ts`.
+- Until an official logo is uploaded, the parent site shows a text lockup. The `src/app/icon.svg` favicon is a temporary monogram.
+
+## Content to confirm
+
+Nothing about the organisation has been invented. Missing content shows a visible "Placeholder" label until it is supplied in the dashboard.
+
+| Item | Where to add it |
+| --- | --- |
+| Official logo, brand colours | Admin > Organisation |
+| Overview, mission, vision, values, objectives | Admin > Organisation |
+| Homepage hero text and photo | Admin > Organisation > Parent homepage |
+| Corporate wellness intro, FAQ answers, photo | Admin > Corporate > Corporate page |
+| Programme descriptions (other than BURN IT UP!) | Admin > Programmes (marked "Sample") |
+| Email, phone, WhatsApp, address, social links | Admin > Settings > Contact and social |
+| Photography | Every image slot shows a branded panel until a photo is uploaded |
+| Confirmed corporate clients | Admin > Corporate > Confirmed clients. Nothing shows until a record is confirmed and published |
+| Coach photos, bios, certifications | Admin > People > Coaches & experts |
+
+No payments are taken on the site. A paid event shows its registration information instead of the free registration form.
 
 ## Security
 
 - Row Level Security on every table. The public can read published content and submit forms only.
-- Event registration goes through a database function that checks the event is published, open, upcoming and not full, and blocks duplicate emails.
-- Admin access requires a Supabase login and a row in `public.admins`. Storage uploads are admin only.
+- Event registration goes through a database function that checks the event is published, scheduled, open, upcoming, free and not full, and blocks duplicate emails.
+- Admin access requires a Supabase login and a row in `public.admins`. Deleting submissions and media is limited to owners in the database policies, not only in the interface.
 - Forms are validated on the server with Zod and include a honeypot field against bots.
 - CSV exports guard against spreadsheet formula injection.
 
 ## Project structure
 
 ```
-src/app/(site)/        public pages
-src/app/admin/         login, dashboard, generic CRUD pages, server actions
-src/app/actions.ts     public form actions
-src/components/        brand, site, forms, admin, ui components
-src/lib/data.ts        public data access (Supabase, with preview fallback)
-src/lib/admin/resources.ts   dashboard content types and fields
-supabase/schema.sql    tables, policies, functions, storage bucket
-supabase/seed.sql      confirmed starting content
+src/app/(ffp)/          parent organisation pages
+src/app/(burnitup)/     BURN IT UP! programme pages
+src/app/(event)/        event detail (themed by programme)
+src/app/admin/          login, dashboard, generic CRUD pages, server actions
+src/app/actions.ts      public form actions
+src/components/         brand, site, forms, admin, ui components
+src/lib/data.ts         public data access (Supabase, with preview fallback)
+src/lib/events.ts       event status, countdown and registration rules
+src/lib/admin/resources.ts   dashboard content types, fields and site content tabs
+supabase/schema.sql     full schema for a new project
+supabase/seed.sql       starting content
+supabase/migrations/    upgrades for an existing project
 ```
 
-To add a new field to a content type: add the column in Supabase, then add the field to `src/lib/admin/resources.ts`. The dashboard form, saving and listing pick it up automatically.
+To add a field to a content type: add the column with a migration, then add the field to `src/lib/admin/resources.ts`. The dashboard form, saving and listing pick it up automatically.

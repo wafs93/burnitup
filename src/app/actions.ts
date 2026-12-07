@@ -38,7 +38,6 @@ const registrationSchema = z.object({
 
 export async function registerForEvent(_prev: ActionState, formData: FormData): Promise<ActionState> {
   if (isBot(formData)) return { ok: true, message: "Registered." };
-  if (!supabaseConfigured) return NOT_CONNECTED;
 
   const parsed = registrationSchema.safeParse({
     event_id: str(formData, "event_id"),
@@ -50,6 +49,7 @@ export async function registerForEvent(_prev: ActionState, formData: FormData): 
     return { ok: false, message: "Please check the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
   }
 
+  if (!supabaseConfigured) return NOT_CONNECTED;
   const { data, error } = await createPublicClient().rpc("register_for_event", {
     p_event_id: parsed.data.event_id,
     p_full_name: parsed.data.full_name,
@@ -102,7 +102,6 @@ const contactSchema = z.object({
 
 export async function submitContact(_prev: ActionState, formData: FormData): Promise<ActionState> {
   if (isBot(formData)) return { ok: true, message: "Message sent." };
-  if (!supabaseConfigured) return NOT_CONNECTED;
 
   const parsed = contactSchema.safeParse({
     name: str(formData, "name"),
@@ -116,6 +115,7 @@ export async function submitContact(_prev: ActionState, formData: FormData): Pro
     return { ok: false, message: "Please check the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
   }
 
+  if (!supabaseConfigured) return NOT_CONNECTED;
   const { error } = await createPublicClient()
     .from("contact_messages")
     .insert({
@@ -136,11 +136,11 @@ export async function submitContact(_prev: ActionState, formData: FormData): Pro
 // ---------------------------------------------------------------
 export async function subscribeNewsletter(_prev: ActionState, formData: FormData): Promise<ActionState> {
   if (isBot(formData)) return { ok: true, message: "Subscribed." };
-  if (!supabaseConfigured) return NOT_CONNECTED;
 
   const parsed = z.string().email("Enter a valid email address.").safeParse(str(formData, "email"));
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message, fieldErrors: { email: parsed.error.issues[0].message } };
 
+  if (!supabaseConfigured) return NOT_CONNECTED;
   const { error } = await createPublicClient().from("newsletter_subscribers").insert({ email: parsed.data.toLowerCase() });
   if (error && error.code !== "23505") {
     console.error("[subscribeNewsletter]", error);
@@ -163,7 +163,6 @@ const memberSchema = z.object({
 
 export async function joinCommunity(_prev: ActionState, formData: FormData): Promise<ActionState> {
   if (isBot(formData)) return { ok: true, message: "Welcome." };
-  if (!supabaseConfigured) return NOT_CONNECTED;
 
   const parsed = memberSchema.safeParse({
     full_name: str(formData, "full_name"),
@@ -177,6 +176,7 @@ export async function joinCommunity(_prev: ActionState, formData: FormData): Pro
     return { ok: false, message: "Please check the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
   }
 
+  if (!supabaseConfigured) return NOT_CONNECTED;
   const { error } = await createPublicClient()
     .from("members")
     .insert({
@@ -208,7 +208,6 @@ const testimonialSchema = z.object({
 
 export async function submitTestimonial(_prev: ActionState, formData: FormData): Promise<ActionState> {
   if (isBot(formData)) return { ok: true, message: "Thanks." };
-  if (!supabaseConfigured) return NOT_CONNECTED;
 
   const parsed = testimonialSchema.safeParse({
     name: str(formData, "name"),
@@ -218,6 +217,7 @@ export async function submitTestimonial(_prev: ActionState, formData: FormData):
   if (!parsed.success) {
     return { ok: false, message: "Please check the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
   }
+  if (!supabaseConfigured) return NOT_CONNECTED;
   const { error } = await createPublicClient()
     .from("testimonials")
     .insert({ ...parsed.data, context: parsed.data.context || null, approved: false });
@@ -243,7 +243,6 @@ const corporateSchema = z.object({
 
 export async function submitCorporateEnquiry(_prev: ActionState, formData: FormData): Promise<ActionState> {
   if (isBot(formData)) return { ok: true, message: "Enquiry sent." };
-  if (!supabaseConfigured) return NOT_CONNECTED;
 
   const parsed = corporateSchema.safeParse({
     organisation_name: str(formData, "organisation_name"),
@@ -258,6 +257,7 @@ export async function submitCorporateEnquiry(_prev: ActionState, formData: FormD
     return { ok: false, message: "Please check the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
   }
 
+  if (!supabaseConfigured) return NOT_CONNECTED;
   const { error } = await createPublicClient()
     .from("corporate_enquiries")
     .insert({
