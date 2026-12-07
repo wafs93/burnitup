@@ -6,7 +6,8 @@ import { Check, Download, Minus, Plus } from "lucide-react";
 import { FilterBar, FlashToast, InlineSelect } from "@/components/admin/list-tools";
 import { GalleryUploader } from "@/components/admin/gallery-uploader";
 import { Button } from "@/components/ui/button";
-import { getResource, type ColumnDef } from "@/lib/admin/resources";
+import { NONE, filterOptions as fixedOptions, getResource, type ColumnDef } from "@/lib/admin/resources";
+import { applyListFilters } from "@/lib/admin/query";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatTime } from "@/lib/utils";
 
@@ -38,38 +39,39 @@ export default async function ResourceList({
     .select(resource.select ?? "*", { count: "exact" })
     .order(resource.order.column, { ascending: resource.order.ascending, nullsFirst: false });
 
-  if (resource.filter && sp[resource.filter.param]) query = query.eq(resource.filter.column, sp[resource.filter.param]!);
-  if (sp.q && resource.searchColumns?.length) {
-    const term = sp.q.replace(/[%,()]/g, " ").trim();
-    if (term) query = query.or(resource.searchColumns.map((c) => `${c}.ilike.%${term}%`).join(","));
-  }
+  query = applyListFilters(query, resource, (k) => sp[k]);
   query = query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
   const { data, count, error } = await query;
   const rows = (data ?? []) as unknown as Row[];
 
   // Filter options
-  let filterOptions: { value: string; label: string }[] | undefined;
-  if (resource.filter) {
-    if (resource.filter.refTable) {
-      const { data: refs } = await supabase.from(resource.filter.refTable).select(`id, ${resource.filter.refLabel}`).order(resource.filter.refLabel);
-      filterOptions = ((refs ?? []) as unknown as Record<string, string>[]).map((r) => ({ value: r.id, label: r[resource.filter!.refLabel] }));
-    } else {
-      filterOptions = resource.fields.find((f) => f.name === resource.filter!.column)?.options;
-      if (!filterOptions && resource.key === "messages") {
-        filterOptions = ["general", "partnership", "sponsorship", "event_collaboration", "coach", "media"].map((v) => ({ value: v, label: v.replace("_", " ") }));
-      }
-    }
-  }
+  const filters = await Promise.all(
+    (resource.filters ?? []).map(async (f) => {
+      let options: { value: string; label: string }[] = [];
+      if (f.refTable && f.refLabel) {
+        const { data: refs } = await supabase.from(f.refTable).select(`id, ${f.refLabel}`).order(f.refLabel);
+        options = ((refs ?? []) as unknown as Record<string, string>[]).map((r) => ({ value: r.id, label: r[f.refLabel!] }));
+      } else options = fixedOptions(resource, f) ?? [];
+      if (f.noneLabel) options = [...options, { value: NONE, label: f.noneLabel }];
+      return { param: f.param, label: f.label, options };
+    })
+  );
 
-  const inlineSelect = resource.fields.find((f) => f.name === "status" && f.type === "select");
+  const inlineName = resource.inlineField ?? "status";
+  const inlineSelect = resource.fields.find((f) => f.name === inlineName && f.type === "select" && !f.readOnly);
   const exportQuery = new URLSearchParams(Object.entries(sp).filter(([k, v]) => v && k !== "page" && k !== "saved" && k !== "deleted") as [string, string][]).toString();
   const totalPages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
 
   let galleryEvents: { id: string; title: string }[] = [];
+  let galleryProgrammes: { id: string; name: string }[] = [];
   if (resource.key === "gallery") {
-    const { data: evs } = await supabase.from("events").select("id,title").order("starts_at", { ascending: false });
+    const [{ data: evs }, { data: progs }] = await Promise.all([
+      supabase.from("events").select("id,title").order("starts_at", { ascending: false }),
+      supabase.from("programmes").select("id,name").order("sort_order"),
+    ]);
     galleryEvents = evs ?? [];
+    galleryProgrammes = progs ?? [];
   }
 
   return (
@@ -93,11 +95,11 @@ export default async function ResourceList({
         </div>
       </div>
 
-      {resource.key === "gallery" && <GalleryUploader events={galleryEvents} />}
+      {resource.key === "gallery" && <GalleryUploader events={galleryEvents} programmes={galleryProgrammes} />}
 
       <div className="mt-8">
         <Suspense>
-          <FilterBar filterParam={resource.filter?.param} filterLabel={resource.filter?.label} options={filterOptions} />
+          <FilterBar filters={filters} />
         </Suspense>
       </div>
 
@@ -118,8 +120,8 @@ export default async function ResourceList({
               <tr key={row.id} className="transition-colors hover:bg-ink/[0.02]">
                 {resource.columns.map((c) => (
                   <td key={c.key} className="max-w-xs px-4 py-3 align-middle">
-                    {inlineSelect && c.key === "status" ? (
-                      <InlineSelect resource={resource.key} id={row.id} field="status" value={String(row.status)} options={inlineSelect.options!} />
+                    {inlineSelect && c.key === inlineName ? (
+                      <InlineSelect resource={resource.key} id={row.id} field={inlineName} value={String(row[inlineName])} options={inlineSelect.options!} />
                     ) : (
                       <Cell row={row} col={c} />
                     )}
@@ -186,7 +188,7 @@ function Cell({ row, col }: { row: Row; col: ColumnDef }) {
     case "datetime":
       return v ? <span className="whitespace-nowrap text-ink/70">{formatDate(String(v), { month: "short" })}, {formatTime(String(v))}</span> : null;
     case "badge":
-      return v ? <span className="whitespace-nowrap border hairline px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-ink/75">{String(v).replace("_", " ")}</span> : null;
+      return v ? <span className="whitespace-nowrap border hairline px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wider text-ink/75">{String(v).replaceAll("_", " ")}</span> : null;
     default:
       return <span className="line-clamp-2 text-ink/85">{v == null ? "" : String(v)}</span>;
   }

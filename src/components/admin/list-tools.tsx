@@ -7,15 +7,9 @@ import { toast } from "sonner";
 import { updateField } from "@/app/admin/actions";
 import { cn } from "@/lib/utils";
 
-export function FilterBar({
-  filterParam,
-  filterLabel,
-  options,
-}: {
-  filterParam?: string;
-  filterLabel?: string;
-  options?: { value: string; label: string }[];
-}) {
+export type FilterBarItem = { param: string; label: string; options: { value: string; label: string }[] };
+
+export function FilterBar({ filters = [] }: { filters?: FilterBarItem[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -48,19 +42,20 @@ export function FilterBar({
           className="h-10 w-full border hairline bg-ink/[0.03] pl-9 pr-3 text-sm focus:border-primary focus:outline-none"
         />
       </form>
-      {filterParam && options && (
+      {filters.map((f) => (
         <select
-          aria-label={filterLabel}
-          defaultValue={params.get(filterParam) ?? ""}
-          onChange={(e) => push(filterParam, e.target.value)}
-          className="h-10 border hairline bg-surface-2 px-3 text-sm focus:border-primary focus:outline-none sm:w-64"
+          key={f.param}
+          aria-label={f.label}
+          value={params.get(f.param) ?? ""}
+          onChange={(e) => push(f.param, e.target.value)}
+          className="h-10 border hairline bg-surface-2 px-3 text-sm focus:border-primary focus:outline-none sm:w-56"
         >
-          <option value="">{filterLabel}</option>
-          {options.map((o) => (
+          <option value="">{f.label}</option>
+          {f.options.map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
         </select>
-      )}
+      ))}
     </div>
   );
 }
@@ -99,9 +94,10 @@ export function InlineSelect({
       }}
       className={cn(
         "h-8 border hairline bg-surface-2 px-2 text-xs font-semibold uppercase tracking-wide focus:border-primary focus:outline-none",
-        value === "attended" && "text-green-400",
-        value === "cancelled" && "text-ink/40",
-        value === "new" && "text-primary"
+        value === "attended" && "text-green-500",
+        (value === "cancelled" || value === "closed" || value === "archived") && "text-ink/40",
+        (value === "new" || value === "postponed") && "text-primary",
+        value === "confirmed" && "text-green-500"
       )}
     >
       {options.map((o) => (

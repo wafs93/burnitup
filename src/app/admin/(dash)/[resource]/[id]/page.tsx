@@ -63,8 +63,15 @@ export default async function EditRecordPage({ params }: { params: Promise<{ res
         ? `/events/${record.slug}`
         : resource.key === "articles"
           ? `/nutrition/${record.slug}`
-          : null
+          : resource.key === "programmes"
+            ? record.has_dedicated_page && record.slug === "burnitup"
+              ? "/burnitup"
+              : `/initiatives/${record.slug}`
+            : null
       : null;
+
+  const { data: isOwner } = await supabase.rpc("is_owner");
+  const canDelete = !isNew && (resource.deleteRole !== "owner" || Boolean(isOwner));
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -73,7 +80,7 @@ export default async function EditRecordPage({ params }: { params: Promise<{ res
       </Link>
       <div className="mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <h1 className="display text-5xl">
-          {isNew ? `New ${resource.singular.toLowerCase()}` : String(record.title ?? record.name ?? record.full_name ?? resource.singular)}
+          {isNew ? `New ${resource.singular.toLowerCase()}` : String(record.title ?? record.name ?? record.organisation_name ?? record.full_name ?? resource.singular)}
         </h1>
         {publicLink && (
           <a href={publicLink} target="_blank" className="inline-flex items-center gap-2 text-sm text-ink/60 hover:text-primary">
@@ -82,8 +89,11 @@ export default async function EditRecordPage({ params }: { params: Promise<{ res
         )}
       </div>
 
-      {resource.key === "messages" && typeof record.email === "string" && (
-        <a href={`mailto:${record.email}?subject=${encodeURIComponent("Re: your message to BURN IT UP!")}`} className="mt-4 inline-block text-sm text-primary underline underline-offset-4">
+      {(resource.key === "messages" || resource.key === "corporate-enquiries") && typeof record.email === "string" && (
+        <a
+          href={`mailto:${record.email}?subject=${encodeURIComponent(resource.key === "messages" ? "Re: your message to Fit For Purpose" : "Your corporate wellness enquiry")}`}
+          className="mt-4 inline-block text-sm text-primary underline underline-offset-4"
+        >
           Reply by email
         </a>
       )}
@@ -92,7 +102,7 @@ export default async function EditRecordPage({ params }: { params: Promise<{ res
         <RecordForm fields={resource.fields} values={values} refOptions={refOptions} action={saveRecord.bind(null, resource.key, isNew ? null : id)} submitLabel={isNew ? `Create ${resource.singular.toLowerCase()}` : "Save changes"} />
       </div>
 
-      {!isNew && (
+      {canDelete && (
         <div className="mt-16 border-t hairline pt-8">
           <p className="eyebrow text-[0.62rem] text-ink/45">Danger zone</p>
           <DeleteButton action={deleteRecord.bind(null, resource.key, id)} label={`Delete ${resource.singular.toLowerCase()}`} />

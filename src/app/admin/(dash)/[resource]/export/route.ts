@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getResource } from "@/lib/admin/resources";
+import { applyListFilters } from "@/lib/admin/query";
 import { createClient } from "@/lib/supabase/server";
 
 function csvEscape(v: unknown) {
@@ -24,12 +25,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ reso
 
   let query = supabase.from(resource.table).select(resource.select ?? "*").order(resource.order.column, { ascending: resource.order.ascending });
   const sp = req.nextUrl.searchParams;
-  if (resource.filter && sp.get(resource.filter.param)) query = query.eq(resource.filter.column, sp.get(resource.filter.param)!);
-  const q = sp.get("q");
-  if (q && resource.searchColumns?.length) {
-    const term = q.replace(/[%,()]/g, " ").trim();
-    if (term) query = query.or(resource.searchColumns.map((c) => `${c}.ilike.%${term}%`).join(","));
-  }
+  query = applyListFilters(query, resource, (k) => sp.get(k));
 
   const { data, error } = await query.limit(10000);
   if (error) return new NextResponse(error.message, { status: 500 });
@@ -51,7 +47,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ reso
   return new NextResponse("﻿" + csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="burnitup-${resource.key}-${date}.csv"`,
+      "Content-Disposition": `attachment; filename="fit-for-purpose-${resource.key}-${date}.csv"`,
       "Cache-Control": "no-store",
     },
   });

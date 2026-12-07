@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { uploadGalleryBatch } from "@/app/admin/actions";
 import { SubmitButton } from "@/components/ui/submit-button";
 
-export function GalleryUploader({ events }: { events: { id: string; title: string }[] }) {
+export function GalleryUploader({ events, programmes }: { events: { id: string; title: string }[]; programmes: { id: string; name: string }[] }) {
   const [state, action] = useActionState(uploadGalleryBatch, null);
   const [files, setFiles] = useState<File[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
@@ -26,7 +26,7 @@ export function GalleryUploader({ events }: { events: { id: string; title: strin
   return (
     <form ref={formRef} action={action} className="mt-8 border border-dashed border-ink/20 bg-surface p-5 md:p-6">
       <p className="eyebrow mb-4 text-ink/55">Bulk upload photos</p>
-      <div className="grid gap-4 md:grid-cols-[2fr_1fr_1fr_1fr_auto] md:items-end">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] md:items-end">
         <label className="flex h-11 cursor-pointer items-center gap-2 border hairline px-3 text-sm text-ink/70 hover:border-primary">
           <ImagePlus className="size-4 text-primary" />
           <span className="truncate">{files.length ? `${files.length} photo${files.length > 1 ? "s" : ""} selected` : "Choose photos (up to 30)"}</span>
@@ -48,6 +48,12 @@ export function GalleryUploader({ events }: { events: { id: string; title: strin
           <option value="">No event</option>
           {events.map((e) => (
             <option key={e.id} value={e.id}>{e.title}</option>
+          ))}
+        </select>
+        <select name="programme_id" defaultValue="" aria-label="Belongs to" className="h-11 border hairline bg-surface-2 px-3 text-sm">
+          <option value="">Fit For Purpose (whole organisation)</option>
+          {programmes.map((p) => (
+            <option key={p.id} value={p.id}>{p.name}</option>
           ))}
         </select>
         <input name="caption" placeholder="Caption (optional)" className="h-11 border hairline bg-transparent px-3 text-sm" />

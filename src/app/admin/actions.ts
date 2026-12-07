@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getResource, SETTINGS_GROUPS, type FieldDef } from "@/lib/admin/resources";
+import { getResource, getSettingsTab, type FieldDef } from "@/lib/admin/resources";
 import type { ActionState } from "@/lib/types";
 import { slugify } from "@/lib/utils";
 
@@ -20,6 +20,15 @@ async function requireAdmin() {
   if (!isAdmin) throw new Error("Not authorised");
   return supabase;
 }
+
+async function requireOwner() {
+  const supabase = await requireAdmin();
+  const { data: isOwner } = await supabase.rpc("is_owner");
+  if (!isOwner) throw new Error("Only owners can do this.");
+  return supabase;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Supa = Awaited<ReturnType<typeof requireAdmin>>;
 
@@ -137,8 +146,9 @@ function dbError(error: { code?: string; message: string }): ActionState {
 export async function deleteRecord(resourceKey: string, id: string) {
   const resource = getResource(resourceKey);
   if (!resource) throw new Error("Unknown resource.");
-  const supabase = await requireAdmin();
-  const { error } = await supabase.from(resource.table).delete().eq("id", id);
+  const supabase = resource.deleteRole === "owner" ? await requireOwner() : await requireAdmin();
+  const { error, count } = await supabase.from(resource.table).delete({ count: "exact" }).eq("id", id);
+  if (!error && count === 0) throw new Error("Nothing was deleted. You may not have permission to delete this.");
   if (error) throw new Error(error.message);
   revalidatePath("/", "layout");
   redirect(`/admin/${resource.key}?deleted=1`);
@@ -159,15 +169,19 @@ export async function updateField(resourceKey: string, id: string, field: string
   revalidatePath("/", "layout");
 }
 
-export async function saveSettings(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function saveSettings(tabKey: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   try {
     const supabase = await requireAdmin();
+    const tab = getSettingsTab(tabKey);
     const rows: { key: string; value: string; updated_at: string }[] = [];
-    for (const group of SETTINGS_GROUPS) {
-      for (const f of group.fields) {
+    for (const section of tab.sections) {
+      for (const f of section.fields) {
         let value: string;
         if (f.type === "image") value = (await readImageField(supabase, "site", formData, f.key)) ?? "";
         else value = String(formData.get(f.key) ?? "").trim();
+        if (f.type === "color" && value && !/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(value)) {
+          return { ok: false, message: `${f.label} must be a hex colour like #1e4d40, or blank.` };
+        }
         rows.push({ key: f.key, value, updated_at: new Date().toISOString() });
       }
     }
@@ -177,7 +191,7 @@ export async function saveSettings(_prev: ActionState, formData: FormData): Prom
     return { ok: false, message: e instanceof Error ? e.message : "Something went wrong." };
   }
   revalidatePath("/", "layout");
-  return { ok: true, message: "Site content saved." };
+  return { ok: true, message: `${getSettingsTab(tabKey).title} saved.` };
 }
 
 export async function uploadGalleryBatch(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -189,12 +203,14 @@ export async function uploadGalleryBatch(_prev: ActionState, formData: FormData)
     const album = String(formData.get("album") || "community");
     if (!["community", "event", "instagram"].includes(album)) return { ok: false, message: "Choose an album." };
     const eventId = String(formData.get("event_id") || "") || null;
+    const programmeId = String(formData.get("programme_id") || "") || null;
+    if ((eventId && !UUID.test(eventId)) || (programmeId && !UUID.test(programmeId))) return { ok: false, message: "Invalid event or programme." };
     const caption = String(formData.get("caption") || "").trim() || null;
 
     const rows = [];
     for (const file of files) {
       const url = await uploadImage(supabase, "gallery", file);
-      rows.push({ image_url: url, album, event_id: eventId, caption });
+      rows.push({ image_url: url, album, event_id: eventId, programme_id: programmeId, caption });
     }
     const { error } = await supabase.from("gallery_images").insert(rows);
     if (error) return { ok: false, message: error.message };
@@ -203,6 +219,36 @@ export async function uploadGalleryBatch(_prev: ActionState, formData: FormData)
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : "Upload failed." };
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Admins (owners only)                                                 */
+/* ------------------------------------------------------------------ */
+
+export async function updateAdminRole(userId: string, role: string) {
+  if (!UUID.test(userId) || !["owner", "editor"].includes(role)) throw new Error("Invalid request.");
+  const supabase = await requireOwner();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user?.id === userId && role !== "owner") throw new Error("You cannot remove your own owner role. Ask another owner to do it.");
+  const { error, count } = await supabase.from("admins").update({ role }, { count: "exact" }).eq("user_id", userId);
+  if (error) throw new Error(error.message);
+  if (count === 0) throw new Error("No change was made.");
+  revalidatePath("/admin/admins");
+}
+
+/* ------------------------------------------------------------------ */
+/* Media library                                                        */
+/* ------------------------------------------------------------------ */
+
+export async function deleteMediaFile(path: string) {
+  if (!path || path.includes("..") || path.startsWith("/")) throw new Error("Invalid file.");
+  const supabase = await requireOwner();
+  const { data, error } = await supabase.storage.from("media").remove([path]);
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("The file was not deleted. You may not have permission.");
+  revalidatePath("/admin/media");
 }
 
 export async function signOut() {

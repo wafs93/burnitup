@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Lock } from "lucide-react";
-import { Logo } from "@/components/brand/logo";
+import { OrgLogo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 
@@ -54,12 +54,12 @@ function LoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <main className="grain relative flex min-h-[100svh] items-center justify-center overflow-hidden px-5">
+    <main data-brand="ffp" className="relative flex min-h-[100svh] bg-paper text-ink items-center justify-center overflow-hidden px-5">
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(40% 40% at 50% 30%, color-mix(in srgb, var(--brand-primary) calc(25% * var(--glow-strength)), transparent), transparent 70%)" }} />
       <div className="relative w-full max-w-sm">
-        <Logo />
+        <OrgLogo />
         <h1 className="display mt-10 text-5xl">Team dashboard</h1>
-        <p className="mt-2 text-sm text-ink/55">Sign in to manage events, registrations and site content.</p>
+        <p className="mt-2 text-sm text-ink/55">Fit For Purpose Wellness Initiative. Sign in to manage events, programmes, enquiries and site content.</p>
         <Suspense>
           <LoginForm />
         </Suspense>

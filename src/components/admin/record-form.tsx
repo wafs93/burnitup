@@ -110,7 +110,7 @@ function FieldInput({ field, value, options, error }: { field: FieldDef; value: 
         <div>
           <Label field={field} />
           <select {...common} defaultValue={str} className={cn(inputCls, "h-11 bg-surface-2")}>
-            {(field.type === "ref" || !field.required) && <option value="">{field.type === "ref" ? "None" : "Choose"}</option>}
+            {(field.type === "ref" || !field.required) && <option value="">{field.required ? "Choose" : field.emptyLabel ?? (field.type === "ref" ? "None" : "Choose")}</option>}
             {options?.map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
             ))}

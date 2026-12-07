@@ -17,16 +17,19 @@ export default async function AdminHome() {
     return q.then((r: { count: number | null }) => r.count ?? 0);
   };
 
-  const [upcomingEvents, registrations, members, subscribers, newMessages, pendingTestimonials, nextEventRes, recentRes, messagesRes] = await Promise.all([
-    count("events", (q) => q.gte("starts_at", nowIso)),
+  const [upcomingEvents, registrations, members, subscribers, newMessages, pendingTestimonials, newEnquiries, nextEventRes, recentRes, messagesRes, upcomingRes, enquiriesRes] = await Promise.all([
+    count("events", (q) => q.gte("starts_at", nowIso).in("status", ["scheduled", "postponed"])),
     count("event_registrations", (q) => q.neq("status", "cancelled")),
     count("members"),
     count("newsletter_subscribers"),
     count("contact_messages", (q) => q.eq("status", "new")),
     count("testimonials", (q) => q.eq("approved", false)),
-    supabase.from("events").select("id,title,starts_at,venue,city,capacity").gte("starts_at", nowIso).order("starts_at").limit(1).maybeSingle(),
+    count("corporate_enquiries", (q) => q.eq("status", "new")),
+    supabase.from("events").select("id,title,starts_at,venue,city,capacity").gte("starts_at", nowIso).eq("status", "scheduled").order("starts_at").limit(1).maybeSingle(),
     supabase.from("event_registrations").select("id,full_name,reference,created_at,events(title)").order("created_at", { ascending: false }).limit(8),
     supabase.from("contact_messages").select("id,name,enquiry_type,message,created_at,status").order("created_at", { ascending: false }).limit(5),
+    supabase.from("events").select("id,title,starts_at,status,published,programmes(name)").gte("starts_at", nowIso).order("starts_at").limit(8),
+    supabase.from("corporate_enquiries").select("id,organisation_name,contact_name,programme_type,status,created_at").order("created_at", { ascending: false }).limit(5),
   ]);
 
   const nextEvent = nextEventRes.data;
@@ -37,6 +40,7 @@ export default async function AdminHome() {
     { label: "Registrations", value: registrations, href: "/admin/registrations" },
     { label: "Members", value: members, href: "/admin/members" },
     { label: "Newsletter", value: subscribers, href: "/admin/subscribers" },
+    { label: "New corporate enquiries", value: newEnquiries, href: "/admin/corporate-enquiries?status=new", hot: newEnquiries > 0 },
     { label: "New messages", value: newMessages, href: "/admin/messages", hot: newMessages > 0 },
     { label: "Testimonials to review", value: pendingTestimonials, href: "/admin/testimonials", hot: pendingTestimonials > 0 },
   ];
@@ -55,7 +59,7 @@ export default async function AdminHome() {
         </div>
       </div>
 
-      <div className="mt-10 grid grid-cols-2 gap-px bg-ink/10 md:grid-cols-3 xl:grid-cols-6">
+      <div className="mt-10 grid grid-cols-2 gap-px bg-ink/10 md:grid-cols-4 xl:grid-cols-7">
         {stats.map((s) => (
           <Link key={s.label} href={s.href} className="group bg-surface p-5 transition-colors hover:bg-surface-2">
             <p className={`display text-5xl ${s.hot ? "text-primary" : ""}`}>{s.value}</p>
@@ -84,6 +88,50 @@ export default async function AdminHome() {
       )}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <Panel title="Upcoming events" href="/admin/events">
+          {(upcomingRes.data ?? []).length ? (
+            <ul className="divide-y divide-ink/10">
+              {(upcomingRes.data ?? []).map((e) => {
+                const prog = e.programmes as unknown as { name: string } | null;
+                return (
+                  <li key={e.id}>
+                    <Link href={`/admin/events/${e.id}`} className="flex items-center justify-between gap-4 py-3 text-sm hover:text-primary">
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold">{e.title}</p>
+                        <p className="truncate text-xs text-ink/45">{prog?.name ?? "No programme"}{!e.published && " · Draft"}</p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="text-xs text-ink/70">{formatDate(e.starts_at, { month: "short" })}</p>
+                        {e.status !== "scheduled" && <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-primary">{e.status}</p>}
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="py-6 text-sm text-ink/50">No upcoming events. <Link href="/admin/events/new" className="text-primary underline underline-offset-4">Create one</Link>.</p>
+          )}
+        </Panel>
+        <Panel title="Corporate enquiries" href="/admin/corporate-enquiries">
+          {(enquiriesRes.data ?? []).length ? (
+            <ul className="divide-y divide-ink/10">
+              {(enquiriesRes.data ?? []).map((q) => (
+                <li key={q.id}>
+                  <Link href={`/admin/corporate-enquiries/${q.id}`} className="block py-3 text-sm hover:text-primary">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="truncate font-semibold">{q.organisation_name}</p>
+                      <span className={`eyebrow text-[0.58rem] ${q.status === "new" ? "text-primary" : "text-ink/45"}`}>{q.status.replaceAll("_", " ")}</span>
+                    </div>
+                    <p className="mt-1 truncate text-ink/55">{q.contact_name}{q.programme_type ? ` · ${q.programme_type}` : ""}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="py-6 text-sm text-ink/50">No corporate enquiries yet.</p>
+          )}
+        </Panel>
         <Panel title="Latest registrations" href="/admin/registrations">
           {(recentRes.data ?? []).length ? (
             <ul className="divide-y divide-ink/10">
@@ -115,10 +163,10 @@ export default async function AdminHome() {
                   <Link href={`/admin/messages/${m.id}`} className="block py-3 text-sm hover:text-primary">
                     <div className="flex items-center justify-between gap-3">
                       <p className="font-semibold">{m.name}</p>
-                      <span className="eyebrow text-[0.58rem] text-ink/45">{m.enquiry_type.replace("_", " ")}</span>
+                      <span className="eyebrow text-[0.58rem] text-ink/45">{m.enquiry_type.replaceAll("_", " ")}</span>
                     </div>
                     <p className="mt-1 line-clamp-1 text-ink/55">{m.message}</p>
-                    {m.status === "new" && <span className="mt-1 inline-block bg-primary px-1.5 text-[0.6rem] font-bold uppercase">New</span>}
+                    {m.status === "new" && <span className="mt-1 inline-block bg-primary px-1.5 text-[0.6rem] font-bold uppercase text-on-primary">New</span>}
                   </Link>
                 </li>
               ))}
