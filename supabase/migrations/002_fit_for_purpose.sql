@@ -179,7 +179,7 @@ create trigger events_sync_category
 
 -- ---------------------------------------------------------------------
 -- 5. Registration: also reject cancelled and completed events.
---    Same signature and existing error codes; adds EVENT_CANCELLED.
+--    Same signature and existing error codes; adds EVENT_CANCELLED. Postponed and paid events are closed to free registration.
 -- ---------------------------------------------------------------------
 create or replace function public.register_for_event(
   p_event_id uuid,
@@ -200,7 +200,7 @@ begin
   if not found then raise exception 'EVENT_NOT_FOUND'; end if;
   if v_event.status = 'cancelled' then raise exception 'EVENT_CANCELLED'; end if;
   if v_event.status = 'completed' then raise exception 'EVENT_PASSED'; end if;
-  if not v_event.registration_open then raise exception 'REGISTRATION_CLOSED'; end if;
+  if v_event.status = 'postponed' or v_event.is_paid or not v_event.registration_open then raise exception 'REGISTRATION_CLOSED'; end if;
   if v_event.starts_at < now() - interval '6 hours' then raise exception 'EVENT_PASSED'; end if;
 
   if v_event.capacity is not null then
