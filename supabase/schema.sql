@@ -1,6 +1,7 @@
--- BURN IT UP! database schema
--- Run this once in Supabase: SQL Editor > New query > paste > Run.
+-- Fit For Purpose Wellness Initiative database schema (includes the BURN IT UP! programme)
+-- Fresh install: run this once in Supabase: SQL Editor > New query > paste > Run.
 -- Then run seed.sql for the confirmed starting content.
+-- Existing databases created before the restructure: run migrations/002_fit_for_purpose.sql instead.
 
 create extension if not exists "pgcrypto";
 
@@ -10,9 +11,11 @@ create extension if not exists "pgcrypto";
 create table if not exists public.admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
   email text not null,
+  role text not null default 'owner' constraint admins_role_check check (role in ('owner','editor')),
   created_at timestamptz not null default now()
 );
 
+-- Any admin (owner or editor)
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -22,6 +25,49 @@ set search_path = public
 as $$
   select exists (select 1 from public.admins where user_id = auth.uid());
 $$;
+
+-- Owners manage admins and can delete inbound submissions and media files
+create or replace function public.is_owner()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.admins where user_id = auth.uid() and role = 'owner');
+$$;
+
+grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.is_owner() to anon, authenticated;
+
+-- ---------------------------------------------------------------
+-- Programmes (BURN IT UP! and the other initiatives)
+-- ---------------------------------------------------------------
+create table if not exists public.programmes (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  name text not null,
+  tagline text,
+  summary text,
+  description text,
+  hero_image text,
+  logo text,
+  accent_color text,
+  theme text not null default 'custom' check (theme in ('parent','burnitup','custom')),
+  has_dedicated_page boolean not null default false,
+  sort_order int not null default 0,
+  published boolean not null default true,
+  is_placeholder boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.event_categories (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  name text not null,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
 
 -- ---------------------------------------------------------------
 -- Site settings (homepage copy, contact details, socials)
@@ -39,7 +85,7 @@ create table if not exists public.coaches (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   slug text not null unique,
-  role_type text not null default 'coach' check (role_type in ('coach','expert','speaker')),
+  role_type text not null default 'coach' constraint coaches_role_type_check check (role_type in ('coach','expert','speaker','nutrition_expert','wellness_professional')),
   photo text,
   bio text,
   specialisation text,
@@ -59,7 +105,7 @@ create table if not exists public.partners (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   slug text not null unique,
-  tier text not null default 'event_partner' check (tier in ('event_partner','sponsor','partner')),
+  tier text not null default 'event_partner' constraint partners_tier_check check (tier in ('event_partner','sponsor','partner','corporate_partner','community_partner','wellness_collaboration')),
   logo text,
   description text,
   announcement text,
@@ -67,6 +113,7 @@ create table if not exists public.partners (
   instagram text,
   sort_order int not null default 0,
   published boolean not null default true,
+  programme_id uuid references public.programmes(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
@@ -96,8 +143,31 @@ create table if not exists public.events (
   is_featured boolean not null default false,
   published boolean not null default true,
   is_placeholder boolean not null default false,
+  programme_id uuid references public.programmes(id) on delete set null,
+  category_id uuid references public.event_categories(id) on delete set null,
+  status text not null default 'scheduled' constraint events_status_check check (status in ('scheduled','postponed','cancelled','completed')),
+  registration_info text,
+  is_paid boolean not null default false,
   created_at timestamptz not null default now()
 );
+
+-- Keep the legacy text column "category" in step with category_id
+create or replace function public.events_sync_category()
+returns trigger language plpgsql set search_path = public
+as $$
+begin
+  if new.category_id is not null then
+    select name into new.category from public.event_categories where id = new.category_id;
+    if new.category is null then new.category := 'Other'; end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists events_sync_category on public.events;
+create trigger events_sync_category
+  before insert or update of category_id on public.events
+  for each row execute function public.events_sync_category();
 
 create table if not exists public.event_coaches (
   event_id uuid references public.events(id) on delete cascade,
@@ -156,6 +226,7 @@ create table if not exists public.workouts (
   sort_order int not null default 0,
   published boolean not null default true,
   is_placeholder boolean not null default false,
+  programme_id uuid references public.programmes(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
@@ -188,6 +259,7 @@ create table if not exists public.community_stories (
   image text,
   video_url text,
   published boolean not null default true,
+  programme_id uuid references public.programmes(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
@@ -198,6 +270,7 @@ create table if not exists public.testimonials (
   context text,
   photo text,
   approved boolean not null default false,
+  programme_id uuid references public.programmes(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
@@ -209,6 +282,7 @@ create table if not exists public.gallery_images (
   event_id uuid references public.events(id) on delete set null,
   link_url text,
   sort_order int not null default 0,
+  programme_id uuid references public.programmes(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
@@ -245,12 +319,56 @@ create table if not exists public.members (
 );
 
 -- ---------------------------------------------------------------
+-- Corporate wellness
+-- ---------------------------------------------------------------
+create table if not exists public.corporate_enquiries (
+  id uuid primary key default gen_random_uuid(),
+  organisation_name text not null check (char_length(organisation_name) between 2 and 160),
+  contact_name text not null check (char_length(contact_name) between 2 and 120),
+  email text not null check (char_length(email) between 5 and 200),
+  phone text check (phone is null or char_length(phone) between 7 and 30),
+  programme_type text check (programme_type is null or char_length(programme_type) <= 160),
+  team_size text check (team_size is null or char_length(team_size) <= 40),
+  message text not null check (char_length(message) between 10 and 4000),
+  status text not null default 'new' check (status in ('new','contacted','proposal_sent','confirmed','closed')),
+  admin_notes text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.corporate_services (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  description text,
+  image text,
+  sort_order int not null default 0,
+  published boolean not null default true,
+  is_placeholder boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+-- Confirmed clients only. Hidden on the site until confirmed and published.
+create table if not exists public.corporate_clients (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  logo text,
+  description text,
+  website text,
+  confirmed boolean not null default false,
+  published boolean not null default false,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------
 -- Indexes
 -- ---------------------------------------------------------------
 create index if not exists events_starts_at_idx on public.events (starts_at);
 create index if not exists registrations_event_idx on public.event_registrations (event_id);
 create index if not exists gallery_album_idx on public.gallery_images (album, sort_order);
 create index if not exists articles_published_idx on public.articles (published_at desc);
+create index if not exists events_programme_idx on public.events (programme_id);
+create index if not exists events_status_idx on public.events (status);
+create index if not exists corporate_enquiries_created_idx on public.corporate_enquiries (created_at desc);
 
 -- ---------------------------------------------------------------
 -- Event registration function (checks event state and capacity)
@@ -272,6 +390,8 @@ declare
 begin
   select * into v_event from public.events where id = p_event_id and published = true;
   if not found then raise exception 'EVENT_NOT_FOUND'; end if;
+  if v_event.status = 'cancelled' then raise exception 'EVENT_CANCELLED'; end if;
+  if v_event.status = 'completed' then raise exception 'EVENT_PASSED'; end if;
   if not v_event.registration_open then raise exception 'REGISTRATION_CLOSED'; end if;
   if v_event.starts_at < now() - interval '6 hours' then raise exception 'EVENT_PASSED'; end if;
 
@@ -330,42 +450,76 @@ alter table public.gallery_images enable row level security;
 alter table public.contact_messages enable row level security;
 alter table public.newsletter_subscribers enable row level security;
 alter table public.members enable row level security;
+alter table public.programmes enable row level security;
+alter table public.event_categories enable row level security;
+alter table public.corporate_enquiries enable row level security;
+alter table public.corporate_services enable row level security;
+alter table public.corporate_clients enable row level security;
 
--- Admins table: admins can see the list; nobody writes from the client
+-- Admins table: admins can see the list; only owners change roles or remove admins.
+-- New admins are added with SQL (see README).
 drop policy if exists "admins read" on public.admins;
 create policy "admins read" on public.admins for select using (public.is_admin());
+drop policy if exists "owners update admins" on public.admins;
+create policy "owners update admins" on public.admins for update using (public.is_owner()) with check (public.is_owner());
+drop policy if exists "owners delete admins" on public.admins;
+create policy "owners delete admins" on public.admins for delete using (public.is_owner());
 
 -- Public read of published content, admin full access
 do $$
 declare t text;
 begin
-  foreach t in array array['coaches','partners','events','talks','workouts','articles','community_stories'] loop
+  foreach t in array array['coaches','partners','events','talks','workouts','articles','community_stories','programmes','corporate_services'] loop
     execute format('drop policy if exists "public read %1$s" on public.%1$I', t);
     execute format('create policy "public read %1$s" on public.%1$I for select using (published = true or public.is_admin())', t);
     execute format('drop policy if exists "admin write %1$s" on public.%1$I', t);
     execute format('create policy "admin write %1$s" on public.%1$I for all using (public.is_admin()) with check (public.is_admin())', t);
   end loop;
 
-  foreach t in array array['site_settings','event_coaches','event_partners','gallery_images'] loop
+  foreach t in array array['site_settings','event_coaches','event_partners','gallery_images','event_categories'] loop
     execute format('drop policy if exists "public read %1$s" on public.%1$I', t);
     execute format('create policy "public read %1$s" on public.%1$I for select using (true)', t);
     execute format('drop policy if exists "admin write %1$s" on public.%1$I', t);
     execute format('create policy "admin write %1$s" on public.%1$I for all using (public.is_admin()) with check (public.is_admin())', t);
   end loop;
 
-  -- Inbound tables: public may insert, only admins read/update/delete
-  foreach t in array array['contact_messages','newsletter_subscribers','members'] loop
+  -- Inbound tables: public may insert; admins read and update; only owners delete
+  foreach t in array array['contact_messages','newsletter_subscribers','members','corporate_enquiries'] loop
     execute format('drop policy if exists "public insert %1$s" on public.%1$I', t);
     execute format('create policy "public insert %1$s" on public.%1$I for insert with check (true)', t);
     execute format('drop policy if exists "admin manage %1$s" on public.%1$I', t);
-    execute format('create policy "admin manage %1$s" on public.%1$I for all using (public.is_admin()) with check (public.is_admin())', t);
+    execute format('drop policy if exists "admin read %1$s" on public.%1$I', t);
+    execute format('create policy "admin read %1$s" on public.%1$I for select using (public.is_admin())', t);
+    execute format('drop policy if exists "admin update %1$s" on public.%1$I', t);
+    execute format('create policy "admin update %1$s" on public.%1$I for update using (public.is_admin()) with check (public.is_admin())', t);
+    execute format('drop policy if exists "owner delete %1$s" on public.%1$I', t);
+    execute format('create policy "owner delete %1$s" on public.%1$I for delete using (public.is_owner())', t);
   end loop;
 end $$;
 
--- Registrations: inserted only through register_for_event(); admins manage
-drop policy if exists "admin manage registrations" on public.event_registrations;
-create policy "admin manage registrations" on public.event_registrations
+-- Corporate enquiries: new submissions always start as "new" with no admin notes
+drop policy if exists "public insert corporate_enquiries" on public.corporate_enquiries;
+create policy "public insert corporate_enquiries" on public.corporate_enquiries
+  for insert with check (status = 'new' and admin_notes is null);
+
+-- Confirmed clients: public sees only confirmed and published records
+drop policy if exists "public read corporate_clients" on public.corporate_clients;
+create policy "public read corporate_clients" on public.corporate_clients
+  for select using ((confirmed = true and published = true) or public.is_admin());
+drop policy if exists "admin write corporate_clients" on public.corporate_clients;
+create policy "admin write corporate_clients" on public.corporate_clients
   for all using (public.is_admin()) with check (public.is_admin());
+
+-- Registrations: inserted only through register_for_event(); admins read and update; owners delete
+drop policy if exists "admin manage registrations" on public.event_registrations;
+drop policy if exists "admin read registrations" on public.event_registrations;
+create policy "admin read registrations" on public.event_registrations for select using (public.is_admin());
+drop policy if exists "admin update registrations" on public.event_registrations;
+create policy "admin update registrations" on public.event_registrations for update using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "admin insert registrations" on public.event_registrations;
+create policy "admin insert registrations" on public.event_registrations for insert with check (public.is_admin());
+drop policy if exists "owner delete registrations" on public.event_registrations;
+create policy "owner delete registrations" on public.event_registrations for delete using (public.is_owner());
 
 -- Testimonials: public reads approved, public submits unapproved, admin manages
 drop policy if exists "public read testimonials" on public.testimonials;
@@ -399,4 +553,4 @@ create policy "media admin update" on storage.objects
 
 drop policy if exists "media admin delete" on storage.objects;
 create policy "media admin delete" on storage.objects
-  for delete using (bucket_id = 'media' and public.is_admin());
+  for delete using (bucket_id = 'media' and public.is_owner());
