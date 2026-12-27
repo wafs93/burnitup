@@ -27,7 +27,6 @@ export function FfpHero({ headline, text, image, next }: { headline: string; tex
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "12%"]);
-  const ease = [0.16, 1, 0.3, 1] as const;
 
   const idx = headline.indexOf(".");
   const lines = idx > 0 && idx < headline.length - 1 ? [headline.slice(0, idx + 1), headline.slice(idx + 1).trim()] : [headline];
@@ -43,26 +42,17 @@ export function FfpHero({ headline, text, image, next }: { headline: string; tex
           <FfpMark
             dark="#626303"
             lime="#fdfef1"
-            className="animate-run-in absolute right-[-3%] top-[5.75rem] h-[17.5rem] w-auto sm:right-[2%] lg:right-[2%] lg:top-[14%] lg:h-[84%]"
+            className="animate-run-in absolute right-[-3%] top-[5.75rem] h-[17.5rem] w-auto sm:right-[2%] lg:right-0 lg:top-[27%] lg:h-[56%] xl:right-[2%] xl:top-[14%] xl:h-[84%]"
           />
         </motion.div>
       )}
-      <div className="container-x relative flex min-h-[calc(100svh-3rem)] flex-col justify-end pb-12 pt-[16.5rem] md:pb-16 lg:min-h-[42rem] lg:justify-center lg:pt-10">
-        <h1 className="display max-w-[11ch] text-[clamp(2.9rem,5.9vw,6.2rem)]">
+      <div className="container-x relative flex min-h-[calc(100svh-3rem)] flex-col justify-end pb-12 pt-[16.5rem] md:pb-16 lg:min-h-[min(42rem,calc(100svh-8.5rem))] lg:justify-center lg:py-10">
+        <h1 className="display max-w-[11ch] text-[clamp(2.9rem,min(5.9vw,9.4svh),6.2rem)]">
           {lines.map((line, i) => (
-            <span key={i} className="block overflow-hidden pb-[0.12em]">
-              <motion.span
-                className="block"
-                initial={{ y: "115%" }}
-                animate={{ y: 0 }}
-                transition={{ duration: reduce ? 0 : 1.1, delay: reduce ? 0 : 0.1 + i * 0.12, ease }}
-              >
-                {line}
-              </motion.span>
-            </span>
+            <span key={i} className="block">{line}</span>
           ))}
         </h1>
-        <p className="mt-6 max-w-xl text-lg font-medium leading-relaxed md:text-xl">{text}</p>
+        <p className="mt-6 max-w-xl text-lg font-medium lg:max-w-md xl:max-w-xl leading-relaxed md:text-xl">{text}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild size="lg" variant="light">
             <Link href="/community#join">

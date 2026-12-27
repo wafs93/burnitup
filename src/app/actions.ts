@@ -7,7 +7,7 @@ import type { ActionState } from "@/lib/types";
 
 const NOT_CONNECTED: ActionState = {
   ok: false,
-  message: "The database is not connected yet. Add the Supabase keys to enable this form.",
+  message: "We cannot take this form online just yet. Please email fitforpurposewi@gmail.com and we will reply to you there.",
 };
 
 const phoneRe = /^[+\d][\d\s()-]{6,24}$/;
