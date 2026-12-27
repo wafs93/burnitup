@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { createPublicClient, supabaseConfigured } from "@/lib/supabase/server";
+import { VOLUNTEER_ROLES } from "@/lib/constants";
 import type { ActionState } from "@/lib/types";
 
 const NOT_CONNECTED: ActionState = {
@@ -129,6 +130,54 @@ export async function submitContact(_prev: ActionState, formData: FormData): Pro
     return { ok: false, message: "We could not send your message. Please try again." };
   }
   return { ok: true, message: "Message received. The team will get back to you." };
+}
+
+// ---------------------------------------------------------------
+// Volunteers. Saved with the contact messages, so they appear in the same dashboard list.
+// ---------------------------------------------------------------
+const volunteerSchema = z.object({
+  name: z.string().min(2, "Enter your full name.").max(120),
+  email: z.string().email("Enter a valid email address."),
+  phone: z.string().regex(phoneRe, "Enter a valid phone number."),
+  city: z.string().min(2, "Tell us where you are based.").max(80),
+  roles: z.array(z.enum(VOLUNTEER_ROLES)).min(1, "Choose at least one way to help."),
+  availability: z.string().max(80),
+  message: z.string().max(2000),
+});
+
+export async function submitVolunteer(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (isBot(formData)) return { ok: true, message: "Thank you." };
+
+  const parsed = volunteerSchema.safeParse({
+    name: str(formData, "name"),
+    email: str(formData, "email"),
+    phone: str(formData, "phone"),
+    city: str(formData, "city"),
+    roles: formData.getAll("roles").map(String),
+    availability: str(formData, "availability"),
+    message: str(formData, "message"),
+  });
+  if (!parsed.success) {
+    return { ok: false, message: "Please check the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
+  }
+
+  if (!supabaseConfigured) return NOT_CONNECTED;
+  const v = parsed.data;
+  const { error } = await createPublicClient()
+    .from("contact_messages")
+    .insert({
+      name: v.name,
+      email: v.email.toLowerCase(),
+      phone: v.phone,
+      organisation: null,
+      enquiry_type: "general",
+      message: [`VOLUNTEER APPLICATION`, `Based in: ${v.city}`, `Can help with: ${v.roles.join(", ")}`, `Available: ${v.availability || "Not stated"}`, v.message].filter(Boolean).join("\n"),
+    });
+  if (error) {
+    console.error("[submitVolunteer]", error);
+    return { ok: false, message: "We could not send your form. Please try again." };
+  }
+  return { ok: true, message: "We have your details. The team will be in touch about how you can help." };
 }
 
 // ---------------------------------------------------------------

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/brand/bits";
 import { EventsListing, parseStatus, type EventsSearch } from "@/components/site/events-listing";
@@ -29,7 +30,11 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         title={<>Come and take part.</>}
         intro="Community workouts, walks, seminars and wellness events across all our programmes. Find an event, register free and bring a friend."
       >
-        <Button asChild size="lg"><a href="#register">Register for an event <ArrowRight /></a></Button>
+        {upcoming.length > 0 ? (
+          <Button asChild size="lg"><a href="#register">Register for an event <ArrowRight /></a></Button>
+        ) : (
+          <Button asChild size="lg"><Link href="/community#join">Tell me the next date <ArrowRight /></Link></Button>
+        )}
         <Button asChild size="lg" variant="outline"><a href="#archive">Past events</a></Button>
       </PageHero>
       <EventsListing

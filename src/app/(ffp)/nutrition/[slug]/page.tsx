@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Info } from "lucide-react";
-import { PlaceholderTag } from "@/components/brand/bits";
 import { Media } from "@/components/brand/media";
 import { ArticleCard } from "@/components/site/cards";
 import { getArticleBySlug, getArticles } from "@/lib/data";
@@ -47,12 +46,11 @@ export default async function ArticlePage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <header className="pt-32 md:pt-40">
         <div className="container-x max-w-4xl">
-          <Link href="/nutrition" className="inline-flex items-center gap-2 eyebrow text-ink/55 hover:text-ink"><ArrowLeft className="size-3.5" /> Nutrition & wellness</Link>
+          <Link href="/nutrition" className="inline-flex items-center gap-2 eyebrow text-ink/70 hover:text-ink"><ArrowLeft className="size-3.5" /> Nutrition & wellness</Link>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <span className="eyebrow text-primary">{article.category}</span>
-            <span className="text-sm text-ink/45">{formatDate(article.published_at)}</span>
-            {article.author_name && <span className="text-sm text-ink/45">By {article.author_name}</span>}
-            <PlaceholderTag show={article.is_placeholder} />
+            <span className="text-sm text-ink/70">{formatDate(article.published_at)}</span>
+            {article.author_name && <span className="text-sm text-ink/70">By {article.author_name}</span>}
           </div>
           <h1 className="display mt-5 text-[clamp(2.8rem,8vw,6.5rem)]">{article.title}</h1>
           {article.excerpt && <p className="mt-6 text-xl text-ink/70">{article.excerpt}</p>}
@@ -68,7 +66,7 @@ export default async function ArticlePage({ params }: Props) {
         <div className="prose-burn text-lg">
           {paragraphs(article.body).map((p, i) => <p key={i}>{p}</p>)}
         </div>
-        <aside className="mt-12 flex gap-3 border-l-2 border-primary bg-surface p-5 text-sm text-ink/60">
+        <aside className="mt-12 flex gap-3 border-l-2 border-primary bg-surface p-5 text-sm text-ink/70">
           <Info className="mt-0.5 size-4 shrink-0 text-primary" />
           General information only, not medical or dietary advice. Speak to a qualified professional about your own needs.
         </aside>

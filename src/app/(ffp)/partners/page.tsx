@@ -74,7 +74,7 @@ export default async function PartnersPage() {
               <Reveal key={w.title} delay={i * 0.06} className="bg-surface p-8">
                 <span className="eyebrow text-primary">0{i + 1}</span>
                 <h3 className="display mt-4 text-3xl">{w.title}</h3>
-                <p className="mt-3 text-ink/65">{w.text}</p>
+                <p className="mt-3 text-ink/75">{w.text}</p>
               </Reveal>
             ))}
           </div>
@@ -85,7 +85,7 @@ export default async function PartnersPage() {
         <div className="container-x grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <SectionHeading eyebrow="Partner with us" title="Let's work together" intro="Sponsorship, venue partnership, community collaboration or event partnership. Tell us what you have in mind." />
-            <p className="mt-8 text-sm text-ink/65">
+            <p className="mt-8 text-sm text-ink/75">
               Planning wellness for your staff?{" "}
               <Link href="/corporate-wellness#enquire" className="text-ink underline decoration-primary underline-offset-4 hover:text-primary">Use the corporate wellness form</Link>.
             </p>

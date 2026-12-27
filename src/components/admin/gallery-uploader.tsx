@@ -59,7 +59,7 @@ export function GalleryUploader({ events, programmes }: { events: { id: string; 
         <input name="caption" placeholder="Caption (optional)" className="h-11 border hairline bg-transparent px-3 text-sm" />
         <SubmitButton size="sm" className="h-11" pendingText="Uploading" icon={false}>Upload</SubmitButton>
       </div>
-      <p className="mt-3 text-xs text-ink/40">Tip: compress large photos before uploading. Photos linked to an event appear on that event page and in the archive.</p>
+      <p className="mt-3 text-xs text-ink/70">Tip: compress large photos before uploading. Photos linked to an event appear on that event page and in the archive.</p>
     </form>
   );
 }

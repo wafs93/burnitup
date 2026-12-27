@@ -50,7 +50,7 @@ export function JoinForm({ defaultInterest }: { defaultInterest?: string }) {
         </Select>
       </Field>
       <fieldset>
-        <legend className="eyebrow mb-4 text-ink/55">What are you into?</legend>
+        <legend className="eyebrow mb-4 text-ink/70">What are you into?</legend>
         <div className="flex flex-wrap gap-2">
           {INTERESTS.map((i) => (
             <label key={i} className="cursor-pointer">

@@ -2,8 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CalendarDays, Clock, MapPin } from "lucide-react";
 import { Media } from "@/components/brand/media";
-import { PlaceholderTag } from "@/components/brand/bits";
-import { Logo } from "@/components/brand/logo";
 import { InstagramIcon } from "@/components/brand/social-icons";
 import { Countdown, PhaseBadge } from "@/components/site/countdown";
 import { Button } from "@/components/ui/button";
@@ -36,7 +34,7 @@ export function EventRowCard({ event, index = 0, past = false, showProgramme = t
         <div className="display text-[5.5rem] leading-[0.8] text-ink md:text-[7rem]">{d.day}</div>
         <div className="pt-1 md:pt-0">
           <div className="display text-2xl text-primary">{d.month} {d.year}</div>
-          <div className="eyebrow mt-1 text-ink/50">{d.weekday}</div>
+          <div className="eyebrow mt-1 text-ink/70">{d.weekday}</div>
         </div>
       </div>
       <Link href={href} className="relative aspect-[4/3] overflow-hidden md:col-span-4" tabIndex={-1} aria-hidden>
@@ -52,24 +50,23 @@ export function EventRowCard({ event, index = 0, past = false, showProgramme = t
       </Link>
       <div className="flex flex-col md:col-span-5">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          {showProgramme && event.programme && <span className="eyebrow text-ink/55">{event.programme.name}</span>}
+          {showProgramme && event.programme && <span className="eyebrow text-ink/70">{event.programme.name}</span>}
           {showProgramme && event.programme && <span aria-hidden className="text-ink/30">/</span>}
           <span className="eyebrow text-primary">{eventCategoryName(event)}</span>
           {phase !== "upcoming" && <PhaseBadge phase={phase} />}
           {event.is_paid && <span className="border hairline px-2 py-0.5 eyebrow text-[0.6rem] text-ink/70">Paid event</span>}
-          <PlaceholderTag show={event.is_placeholder} />
         </div>
         <h3 className="display text-4xl md:text-5xl">
           <Link href={href} className="transition-colors hover:text-primary">{event.title}</Link>
         </h3>
-        {event.presented_by && <p className="mt-2 text-sm text-ink/55">{event.presented_by}</p>}
+        {event.presented_by && <p className="mt-2 text-sm text-ink/70">{event.presented_by}</p>}
         <ul className="mt-5 space-y-2 text-sm text-ink/75">
           <li className="flex items-center gap-2"><Clock className="size-4 text-primary" />{event.time_note || formatTime(event.starts_at)}</li>
           {(event.venue || event.city) && (
             <li className="flex items-center gap-2"><MapPin className="size-4 text-primary" />{[event.venue, event.city].filter(Boolean).join(", ")}</li>
           )}
         </ul>
-        {event.summary && <p className="mt-5 max-w-lg text-ink/65">{event.summary}</p>}
+        {event.summary && <p className="mt-5 max-w-lg text-ink/75">{event.summary}</p>}
         <div className="mt-auto flex flex-wrap gap-3 pt-7">
           {past ? (
             <Button asChild variant="outline" size="sm"><Link href={href}>View highlights <ArrowRight /></Link></Button>
@@ -117,7 +114,7 @@ export function EventCard({ event, index = 0 }: { event: EventWithRelations; ind
           <li className="flex items-center gap-2"><Clock className="size-4 shrink-0 text-primary" />{event.time_note || formatTime(event.starts_at)}</li>
           {(event.venue || event.city) && <li className="flex items-center gap-2"><MapPin className="size-4 shrink-0 text-primary" />{[event.venue, event.city].filter(Boolean).join(", ")}</li>}
         </ul>
-        {(event.summary || event.tagline) && <p className="mt-4 line-clamp-3 text-sm text-ink/65">{event.summary || event.tagline}</p>}
+        {(event.summary || event.tagline) && <p className="mt-4 line-clamp-3 text-sm text-ink/75">{event.summary || event.tagline}</p>}
         <Countdown to={event.starts_at} endsAt={event.ends_at} status={event.status} compact className="mt-5" />
         <div className="mt-auto flex flex-wrap gap-2 pt-6">
           {reg.open ? (
@@ -149,14 +146,14 @@ export function ProgrammeCard({ programme, index = 0, large = false }: { program
           alt={programme.name}
           word={isBurn ? "BURN IT UP" : programme.name}
           variant={index}
-          quiet={isBurn && !programme.hero_image}
+          quiet
           sizes={large ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 33vw, 100vw"}
           className="absolute inset-0"
           imgClassName="group-hover:scale-105"
         />
         {isBurn && !programme.hero_image && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <Logo size="lg" className="scale-125 md:scale-150" />
+            <Image src="/brand/burn-it-up.webp" alt="" width={766} height={1117} sizes="20rem" className="h-[88%] w-auto" />
           </div>
         )}
         {programme.logo && (
@@ -167,8 +164,7 @@ export function ProgrammeCard({ programme, index = 0, large = false }: { program
       </div>
       <div className="flex flex-1 flex-col p-6 md:p-7">
         <div className="mb-3 flex items-center gap-2">
-          <span className="eyebrow text-ink/50">{String(index + 1).padStart(2, "0")}</span>
-          <PlaceholderTag show={programme.is_placeholder} />
+          <span className="eyebrow text-ink/70">{String(index + 1).padStart(2, "0")}</span>
         </div>
         <h3 className={cn("display transition-colors group-hover:text-primary", large ? "text-5xl md:text-6xl" : "text-3xl md:text-4xl")}>{programme.name}</h3>
         {programme.tagline && <p className="mt-2 font-semibold text-primary">{programme.tagline}</p>}
@@ -208,7 +204,7 @@ export function ClientCard({ client }: { client: CorporateClient }) {
         )}
       </div>
       {client.logo && <p className="mt-4 font-semibold">{client.name}</p>}
-      {client.description && <p className="mt-2 text-sm text-ink/65">{client.description}</p>}
+      {client.description && <p className="mt-2 text-sm text-ink/75">{client.description}</p>}
     </>
   );
   return client.website ? (
@@ -239,6 +235,8 @@ export function CoachCard({ coach, index = 0, compact = false }: { coach: Coach;
           src={coach.photo}
           alt={coach.name}
           word={coach.name.replace(/^Coach\s+/i, "")}
+          quiet
+          emblem
           variant={index + 1}
           sizes="(min-width: 1024px) 25vw, 50vw"
           className="absolute inset-0"
@@ -246,26 +244,25 @@ export function CoachCard({ coach, index = 0, compact = false }: { coach: Coach;
         />
         <div className="absolute left-4 top-4 flex gap-2">
           <span className="bg-paper/80 px-2 py-1 eyebrow text-[0.6rem] text-ink backdrop-blur">{ROLE_LABEL[coach.role_type] ?? "Expert"}</span>
-          <PlaceholderTag show={coach.is_placeholder} className="bg-paper/80 backdrop-blur" />
         </div>
       </div>
       <div className="flex flex-1 flex-col border-x border-b hairline p-5">
         <h3 className="display text-3xl">{coach.name}</h3>
         {coach.specialisation && <p className="mt-1 text-sm font-semibold text-primary">{coach.specialisation}</p>}
-        {!compact && coach.bio && <p className="mt-3 line-clamp-5 text-sm leading-relaxed text-ink/65">{coach.bio}</p>}
+        {!compact && coach.bio && <p className="mt-3 line-clamp-5 text-sm leading-relaxed text-ink/75">{coach.bio}</p>}
         {!compact && coach.certifications && (
-          <p className="mt-3 text-xs text-ink/55"><span className="eyebrow text-[0.6rem] text-ink/60">Certified: </span>{coach.certifications}</p>
+          <p className="mt-3 text-xs text-ink/70"><span className="eyebrow text-[0.6rem] text-ink/70">Certified: </span>{coach.certifications}</p>
         )}
-        {!coach.bio && !coach.is_placeholder && !compact && <p className="mt-3 text-sm text-ink/45">Full profile coming soon.</p>}
+        {!coach.bio && !coach.is_placeholder && !compact && <p className="mt-3 text-sm text-ink/75">Full profile coming soon.</p>}
         {(ig || coach.other_link) && (
           <div className="mt-auto flex gap-3 pt-4">
             {ig && (
-              <a href={ig} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-ink/65 hover:text-primary" aria-label={`${coach.name} on Instagram`}>
+              <a href={ig} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-ink/75 hover:text-primary" aria-label={`${coach.name} on Instagram`}>
                 <InstagramIcon className="size-3.5" /> Instagram
               </a>
             )}
             {coach.other_link && (
-              <a href={coach.other_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-ink/65 hover:text-primary">
+              <a href={coach.other_link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-ink/75 hover:text-primary">
                 Website <ArrowUpRight className="size-3" />
               </a>
             )}
@@ -313,15 +310,15 @@ export function PartnerCard({ partner }: { partner: Partner | PartnerWithEvents 
         </p>
       )}
       {partner.logo && <h3 className="mt-2 text-xl font-bold">{partner.name}</h3>}
-      {partner.description && <p className="mt-3 text-sm leading-relaxed text-ink/65">{partner.description}</p>}
+      {partner.description && <p className="mt-3 text-sm leading-relaxed text-ink/75">{partner.description}</p>}
       {partner.announcement && <p className="mt-3 border-l-2 border-primary pl-3 text-sm text-ink/75">{partner.announcement}</p>}
       {(partner.website || ig) && (
         <div className="mt-auto flex gap-4 pt-6 text-xs">
           {partner.website && (
-            <a href={partner.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ink/65 hover:text-primary">Website <ArrowUpRight className="size-3" /></a>
+            <a href={partner.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-ink/75 hover:text-primary">Website <ArrowUpRight className="size-3" /></a>
           )}
           {ig && (
-            <a href={ig} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-ink/65 hover:text-primary"><InstagramIcon className="size-3.5" /> Instagram</a>
+            <a href={ig} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-ink/75 hover:text-primary"><InstagramIcon className="size-3.5" /> Instagram</a>
           )}
         </div>
       )}
@@ -350,15 +347,14 @@ export function WorkoutCard({ workout, index = 0 }: { workout: Workout; index?: 
       </div>
       <div className="flex flex-1 flex-col border-x border-b hairline p-6">
         <div className="mb-2 flex items-center gap-2">
-          <span className="eyebrow text-ink/50">{workout.category}</span>
-          <PlaceholderTag show={workout.is_placeholder} />
+          <span className="eyebrow text-ink/70">{workout.category}</span>
         </div>
         <h3 className="display text-3xl">{workout.title}</h3>
-        {workout.description && <p className="mt-3 text-sm leading-relaxed text-ink/65">{workout.description}</p>}
+        {workout.description && <p className="mt-3 text-sm leading-relaxed text-ink/75">{workout.description}</p>}
         {(workout.duration || workout.schedule) && (
           <dl className="mt-5 grid grid-cols-2 gap-4 border-t hairline pt-4 text-sm">
-            {workout.duration && (<div><dt className="eyebrow text-[0.6rem] text-ink/45">Duration</dt><dd className="mt-1">{workout.duration}</dd></div>)}
-            {workout.schedule && (<div><dt className="eyebrow text-[0.6rem] text-ink/45">Schedule</dt><dd className="mt-1">{workout.schedule}</dd></div>)}
+            {workout.duration && (<div><dt className="eyebrow text-[0.6rem] text-ink/70">Duration</dt><dd className="mt-1">{workout.duration}</dd></div>)}
+            {workout.schedule && (<div><dt className="eyebrow text-[0.6rem] text-ink/70">Schedule</dt><dd className="mt-1">{workout.schedule}</dd></div>)}
           </dl>
         )}
         <div className="mt-auto pt-6">
@@ -394,11 +390,10 @@ export function ArticleCard({ article, index = 0, large = false }: { article: Ar
         <div className="pt-5">
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <span className="eyebrow text-primary">{article.category}</span>
-            <span className="text-xs text-ink/50">{formatDate(article.published_at)}</span>
-            <PlaceholderTag show={article.is_placeholder} />
+            <span className="text-xs text-ink/70">{formatDate(article.published_at)}</span>
           </div>
           <h3 className={cn("display transition-colors group-hover:text-primary", large ? "text-5xl md:text-6xl" : "text-3xl")}>{article.title}</h3>
-          {article.excerpt && <p className="mt-3 max-w-xl text-ink/65">{article.excerpt}</p>}
+          {article.excerpt && <p className="mt-3 max-w-xl text-ink/75">{article.excerpt}</p>}
           <span className="mt-4 inline-flex items-center gap-2 eyebrow text-ink/70 group-hover:text-primary">
             Read <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
           </span>

@@ -20,7 +20,7 @@ export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttrib
       <select ref={ref} className={cn(base, "h-12 appearance-none pr-8 [&>option]:bg-surface-2", className)} {...props}>
         {children}
       </select>
-      <span aria-hidden className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-ink/50">
+      <span aria-hidden className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-ink/70">
         <svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M1 1.5L6 6.5L11 1.5" stroke="currentColor" strokeWidth="1.5" /></svg>
       </span>
     </div>
@@ -47,7 +47,7 @@ export function Field({
 }) {
   return (
     <div className={cn("block", className)}>
-      <label htmlFor={name} className="eyebrow text-ink/55">
+      <label htmlFor={name} className="eyebrow text-ink/70">
         {label}
         {required && <span className="ml-1 text-primary">*</span>}
       </label>
@@ -57,7 +57,7 @@ export function Field({
           {error}
         </p>
       ) : hint ? (
-        <p className="mt-2 text-xs text-ink/40">{hint}</p>
+        <p className="mt-2 text-xs text-ink/70">{hint}</p>
       ) : null}
     </div>
   );

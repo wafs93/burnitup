@@ -8,3 +8,5 @@ export const ENQUIRY_OPTIONS = [
   { value: "coach", label: "Coach or expert application" },
   { value: "media", label: "Media and press" },
 ];
+
+export const VOLUNTEER_ROLES = ["Event set-up and logistics", "Welcoming and registration", "Coaching or leading a session", "First aid", "Photography and video", "Social media", "Speaking or teaching", "Prayer and encouragement"] as const;

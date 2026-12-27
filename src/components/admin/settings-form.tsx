@@ -42,7 +42,7 @@ export function SettingsForm({ tabKey, values }: { tabKey: string; values: Recor
                   ) : (
                     <input id={f.key} name={f.key} type={f.type === "url" ? "url" : "text"} defaultValue={values[f.key] ?? ""} className={`${inputCls} h-11`} />
                   )}
-                  {f.hint && <p className="mt-1.5 text-xs text-ink/40">{f.hint}</p>}
+                  {f.hint && <p className="mt-1.5 text-xs text-ink/70">{f.hint}</p>}
                 </div>
               )
             )}

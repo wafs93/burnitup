@@ -159,7 +159,7 @@ export function AdminShell({ children, email, isOwner, badges }: { children: Rea
       <Link href="/" target="_blank" className="flex items-center gap-2 px-3 py-2 text-sm text-ink/60 hover:text-ink">
         <ExternalLink className="size-4" /> View website
       </Link>
-      <p className="truncate px-3 pt-2 text-xs text-ink/40">{email}</p>
+      <p className="truncate px-3 pt-2 text-xs text-ink/70">{email}</p>
       <p className="px-3 text-[0.65rem] uppercase tracking-wider text-ink/35">{isOwner ? "Owner" : "Editor"}</p>
       <form action={signOut}>
         <button className="mt-1 flex w-full items-center gap-2 px-3 py-2 text-sm text-ink/60 hover:text-primary">

@@ -48,7 +48,7 @@
   --brand-surface: #0f0f0f;
   --brand-surface-2: #161616;
   --brand-line: rgb(255 255 255 / 0.09);
-  --brand-primary: #e8231a;
+  --brand-primary: #e3221a;
   --brand-accent: #ff5a1f;
   --brand-deep: #8f120d;
   --brand-muted: #8a8a8a;
@@ -70,19 +70,15 @@
 }
 
 /* ---------------------------------------------------------------------
-   Fit For Purpose: TEMPORARY palette and typography.
-   Calm, credible, premium wellness. Related to BURN IT UP! (its paper is
-   BURN IT UP!'s bone colour, its accent is a softened ember) but distinct.
-   Replace when the official brand colours are supplied: set them in
-   Admin > Site content > Organisation (brand_primary, brand_accent,
-   brand_ink, brand_paper). The parent layout injects those values over
-   these defaults, and surfaces, lines and muted text are derived from them.
+   Fit For Purpose: colours taken from the official logo.
+   Olive #767704 (slightly deepened for readable text), lime #b5ba00,
+   warm paper #fdfee9. Admin > Site content > Organisation can override them.
    --------------------------------------------------------------------- */
 [data-brand="ffp"] {
-  --brand-paper: #f5f2ec;
-  --brand-ink: #13201b;
-  --brand-primary: #1e4d40;
-  --brand-accent: #b5532f;
+  --brand-paper: #fdfef1;
+  --brand-ink: #1b1c0a;
+  --brand-primary: #626303;
+  --brand-accent: #b5ba00;
 
   --brand-surface: color-mix(in srgb, var(--brand-ink) 4%, var(--brand-paper));
   --brand-surface-2: color-mix(in srgb, var(--brand-ink) 8%, var(--brand-paper));
@@ -96,10 +92,10 @@
   --font-display: var(--font-parent-display), Georgia, "Times New Roman", serif;
   --font-body: var(--font-parent-body), ui-sans-serif, system-ui, sans-serif;
 
-  --display-weight: 400;
+  --display-weight: 700;
   --display-case: none;
-  --display-tracking: -0.02em;
-  --display-leading: 1;
+  --display-tracking: -0.035em;
+  --display-leading: 0.98;
   --glow-strength: 0.35;
   --art-fire: none;
   --art-calm: block;
@@ -120,7 +116,7 @@
 }
 
 html:has(> body [data-brand="ffp"]) {
-  background: var(--ffp-paper, #f5f2ec);
+  background: var(--ffp-paper, #fdfef1);
 }
 
 @layer base {
@@ -272,4 +268,23 @@ html:has(> body [data-brand="ffp"]) {
 .prose-burn p:first-child {
   color: var(--brand-ink);
   font-size: 1.15em;
+}
+
+/* The runner arrives from the left, as if carrying the torch in */
+@keyframes run-in {
+  from {
+    transform: translate3d(-14%, 4%, 0);
+    opacity: 0;
+  }
+}
+.animate-run-in {
+  animation: run-in 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Rubik is wider than the BURN IT UP! display face, so parent headings run smaller */
+[data-brand="ffp"] .section-title {
+  font-size: clamp(2.1rem, 4.6vw, 4rem);
+}
+[data-brand="ffp"] .page-title {
+  font-size: clamp(2.35rem, 1.2rem + 5.8vw, 6.6rem);
 }

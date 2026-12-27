@@ -55,7 +55,7 @@ export default async function NutritionPage({ searchParams }: { searchParams: Pr
             <EmptyState title="Articles coming soon" text="Nutrition and wellness content from our experts will be published here." />
           )}
 
-          <aside className="mt-20 flex gap-4 border hairline bg-surface p-6 text-sm text-ink/65">
+          <aside className="mt-20 flex gap-4 border hairline bg-surface p-6 text-sm text-ink/75">
             <Info className="mt-0.5 size-5 shrink-0 text-primary" />
             <p>
               Content on this page is general information to support a healthy lifestyle. It is not medical or dietary advice. If you have a health condition, are pregnant or take medication, speak to a doctor or a registered dietitian before changing how you eat. Are you a nutrition professional? <Link href="/contact?type=coach" className="text-ink underline decoration-primary underline-offset-4">Contribute an article</Link>
@@ -69,7 +69,7 @@ export default async function NutritionPage({ searchParams }: { searchParams: Pr
 
 function Chip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   return (
-    <Link href={href} scroll={false} className={cn("border px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] transition-colors", active ? "border-primary bg-primary text-on-primary" : "hairline text-ink/65 hover:border-ink/40 hover:text-ink")}>
+    <Link href={href} scroll={false} className={cn("border px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] transition-colors", active ? "border-primary bg-primary text-on-primary" : "hairline text-ink/75 hover:border-ink/40 hover:text-ink")}>
       {children}
     </Link>
   );

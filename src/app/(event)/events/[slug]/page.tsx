@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock, MapPin, Users } from "lucide-react";
-import { PlaceholderTag, SectionHeading } from "@/components/brand/bits";
+import { SectionHeading } from "@/components/brand/bits";
 import { Media } from "@/components/brand/media";
 import { Reveal } from "@/components/brand/reveal";
 import { CoachCard, PartnerCard, eventCategoryName } from "@/components/site/cards";
@@ -89,7 +89,7 @@ export default async function EventDetailPage({ params }: Props) {
         <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/60 to-paper/20" />
         <div className="container-x relative z-10 flex flex-1 flex-col justify-end pb-12 pt-32">
           <Reveal>
-            <Link href={backHref} className="mb-8 inline-flex items-center gap-2 eyebrow text-ink/60 hover:text-ink">
+            <Link href={backHref} className="mb-8 inline-flex items-center gap-2 eyebrow text-ink/70 hover:text-ink">
               <ArrowLeft className="size-3.5" /> {isBurn ? "BURN IT UP! events" : "All events"}
             </Link>
             <div className="mb-5 flex flex-wrap items-center gap-3">
@@ -99,7 +99,6 @@ export default async function EventDetailPage({ params }: Props) {
               <span className="bg-primary px-2.5 py-1 eyebrow text-[0.62rem] text-on-primary">{eventCategoryName(event)}</span>
               {phase !== "upcoming" && <PhaseBadge phase={phase} />}
               {event.is_paid && <span className="border hairline px-2.5 py-1 eyebrow text-[0.62rem] text-ink/70">Paid event</span>}
-              <PlaceholderTag show={event.is_placeholder} />
             </div>
             {event.presented_by && <p className="eyebrow mb-4 text-ink/70">{event.presented_by}</p>}
             <h1 className="display text-[clamp(3.4rem,12vw,11rem)]">
@@ -125,11 +124,13 @@ export default async function EventDetailPage({ params }: Props) {
               ) : live && event.is_paid && phase !== "cancelled" && phase !== "postponed" ? (
                 <Button asChild size="lg" variant="outline" className="w-full"><a href="#register">Registration details</a></Button>
               ) : live ? (
-                <p className="eyebrow pt-3 text-center text-ink/60">
+                <p className="eyebrow pt-3 text-center text-ink/70">
                   {phase === "cancelled" ? "Event cancelled" : phase === "postponed" ? "Event postponed" : spotsLeft === 0 ? "Fully booked" : "Registration closed"}
                 </p>
-              ) : (
+              ) : gallery.length > 0 || video ? (
                 <Button asChild size="lg" variant="outline" className="w-full"><a href="#highlights">See highlights</a></Button>
+              ) : (
+                <p className="eyebrow pt-3 text-center text-ink/70">This event has taken place</p>
               )}
             </div>
           </Reveal>
@@ -156,7 +157,7 @@ export default async function EventDetailPage({ params }: Props) {
               </div>
             )}
             <div className="mt-4 border hairline p-6">
-              <p className="eyebrow mb-4 text-ink/50">Date and place</p>
+              <p className="eyebrow mb-4 text-ink/70">Date and place</p>
               <div className="flex items-end gap-4">
                 <span className="display text-7xl leading-[0.8]">{d.day}</span>
                 <span className="display text-3xl text-primary">{d.month}<br />{d.year}</span>
@@ -278,7 +279,7 @@ export default async function EventDetailPage({ params }: Props) {
                       <span className="absolute left-1/2 h-full w-0.5 -translate-x-1/2 bg-primary transition-transform group-open:rotate-90 group-open:opacity-0" />
                     </span>
                   </summary>
-                  <p className="mt-4 max-w-2xl text-ink/65">{f.a}</p>
+                  <p className="mt-4 max-w-2xl text-ink/75">{f.a}</p>
                 </details>
               ))}
             </div>
@@ -294,7 +295,7 @@ function Fact({ icon, label, value }: { icon: React.ReactNode; label: string; va
     <div className="flex gap-3 border-t hairline p-5 first:border-t-0 sm:[&:nth-child(2)]:border-l sm:[&:nth-child(2)]:border-t-0 lg:border-l lg:border-t-0 lg:first:border-l-0">
       <span className="mt-0.5 text-primary [&_svg]:size-5">{icon}</span>
       <div>
-        <p className="eyebrow text-[0.6rem] text-ink/45">{label}</p>
+        <p className="eyebrow text-[0.6rem] text-ink/70">{label}</p>
         <p className="mt-1 font-semibold">{value}</p>
       </div>
     </div>

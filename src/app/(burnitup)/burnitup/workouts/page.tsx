@@ -77,7 +77,7 @@ export default async function WorkoutsPage({ searchParams }: { searchParams: Pro
         <div className="container-x flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
           <div>
             <p className="display text-[clamp(2.2rem,5vw,4rem)]">Not sure where to start?</p>
-            <p className="mt-3 max-w-xl text-ink/65">Join the community, tell us your level and what you&apos;re into, and we&apos;ll point you to the right session.</p>
+            <p className="mt-3 max-w-xl text-ink/75">Join the community, tell us your level and what you&apos;re into, and we&apos;ll point you to the right session.</p>
           </div>
           <Button asChild size="lg"><Link href="/community#join">Join the movement <ArrowRight /></Link></Button>
         </div>
@@ -95,7 +95,7 @@ function FilterChip({ href, active, small, children }: { href: string; active: b
       className={cn(
         "border font-bold uppercase tracking-[0.14em] transition-colors",
         small ? "px-3 py-1.5 text-[0.62rem]" : "px-4 py-2.5 text-xs",
-        active ? "border-primary bg-primary text-on-primary" : "hairline text-ink/65 hover:border-ink/40 hover:text-ink"
+        active ? "border-primary bg-primary text-on-primary" : "hairline text-ink/75 hover:border-ink/40 hover:text-ink"
       )}
     >
       {children}

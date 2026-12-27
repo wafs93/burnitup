@@ -52,9 +52,9 @@ export default async function InitiativesPage() {
         <div className="container-x flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
           <div>
             <p className="display text-[clamp(2rem,4.5vw,3.4rem)]">Bringing a programme to your organisation?</p>
-            <p className="mt-3 max-w-xl text-ink/65">We design corporate wellness experiences for teams of every size.</p>
+            <p className="mt-3 max-w-xl text-ink/75">We design corporate wellness experiences for teams of every size.</p>
           </div>
-          <Button asChild size="lg"><Link href="/corporate-wellness#enquire">Plan a corporate wellness experience <ArrowRight /></Link></Button>
+          <Button asChild size="lg"><Link href="/corporate-wellness#enquire">Plan a programme <ArrowRight /></Link></Button>
         </div>
       </section>
     </>

@@ -41,14 +41,14 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
       <section className="py-20 md:py-28">
         <div className="container-x grid gap-16 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="eyebrow mb-6 text-ink/50">Reach us directly</p>
+            <p className="eyebrow mb-6 text-ink/70">Reach us directly</p>
             <ul className="border-t hairline">
               {channels.map(({ href, label, value, Icon }) => (
                 <li key={label}>
                   <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="group flex items-center gap-4 border-b hairline py-5">
                     <span className="flex size-11 items-center justify-center border hairline text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary"><Icon className="size-5" /></span>
-                    <span className="flex-1">
-                      <span className="eyebrow block text-[0.6rem] text-ink/45">{label}</span>
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                      <span className="eyebrow block text-[0.6rem] text-ink/70">{label}</span>
                       <span className="mt-0.5 block font-semibold">{value}</span>
                     </span>
                     <ArrowUpRight className="size-5 text-ink/40 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
@@ -58,7 +58,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               {settings.address && (
                 <li className="flex items-center gap-4 border-b hairline py-5">
                   <span className="flex size-11 items-center justify-center border hairline text-primary"><MapPin className="size-5" /></span>
-                  <span><span className="eyebrow block text-[0.6rem] text-ink/45">Address</span><span className="mt-0.5 block font-semibold">{settings.address}</span></span>
+                  <span><span className="eyebrow block text-[0.6rem] text-ink/70">Address</span><span className="mt-0.5 block font-semibold">{settings.address}</span></span>
                 </li>
               )}
             </ul>
@@ -67,7 +67,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               <Building2 className="mt-0.5 size-5 shrink-0 text-primary" />
               <span className="flex-1">
                 <span className="block font-semibold">Corporate wellness enquiry</span>
-                <span className="mt-1 block text-sm text-ink/65">Planning a programme for your organisation? Use the dedicated form so the right team picks it up.</span>
+                <span className="mt-1 block text-sm text-ink/75">Planning a programme for your organisation? Use the dedicated form so the right team picks it up.</span>
               </span>
               <ArrowRight className="mt-0.5 size-5 text-ink/40 transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
             </Link>
@@ -76,7 +76,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               {TOPICS.map((t) => (
                 <div key={t.title}>
                   <h2 className="display text-2xl">{t.title}</h2>
-                  <p className="mt-1 text-sm text-ink/55">{t.text}</p>
+                  <p className="mt-1 text-sm text-ink/70">{t.text}</p>
                 </div>
               ))}
             </div>

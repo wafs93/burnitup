@@ -82,7 +82,7 @@ export function EventsListing({
             ))}
           </ChipRow>
           {filtered && (
-            <Link href={basePath} scroll={false} className="inline-block text-xs text-ink/60 underline decoration-primary underline-offset-4 hover:text-primary">
+            <Link href={basePath} scroll={false} className="inline-block text-xs text-ink/70 underline decoration-primary underline-offset-4 hover:text-primary">
               Clear filters
             </Link>
           )}
@@ -106,6 +106,7 @@ export function EventsListing({
         </div>
       </section>
 
+      {upcoming.length > 0 && (
       <section id="register" className="scroll-mt-28 border-y hairline bg-surface py-20 md:py-28" aria-labelledby="register-title">
         <div className="container-x grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -118,6 +119,7 @@ export function EventsListing({
           </div>
         </div>
       </section>
+      )}
 
       <section id="archive" className="scroll-mt-28 py-20 md:py-28" aria-labelledby="archive-title">
         <div className="container-x">
@@ -135,9 +137,9 @@ export function EventsListing({
                         <span className="absolute left-4 top-4 bg-paper/85 px-2 py-1 eyebrow text-[0.6rem] text-ink backdrop-blur">{d.day} {d.month} {d.year}</span>
                         {phase === "cancelled" && <PhaseBadge phase={phase} className="absolute right-4 top-4" />}
                       </div>
-                      {showProgrammeFilter && e.programme && <p className="eyebrow mt-4 text-ink/55">{e.programme.name}</p>}
+                      {showProgrammeFilter && e.programme && <p className="eyebrow mt-4 text-ink/70">{e.programme.name}</p>}
                       <h3 className={cn("display text-3xl transition-colors group-hover:text-primary", showProgrammeFilter && e.programme ? "mt-1" : "mt-4")}>{e.title}</h3>
-                      <p className="mt-1 text-sm text-ink/55">{[e.venue, e.city].filter(Boolean).join(", ")}</p>
+                      <p className="mt-1 text-sm text-ink/70">{[e.venue, e.city].filter(Boolean).join(", ")}</p>
                     </Link>
                   </Reveal>
                 );
@@ -155,7 +157,7 @@ export function EventsListing({
 function ChipRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="eyebrow w-20 shrink-0 text-[0.62rem] text-ink/50">{label}</span>
+      <span className="eyebrow w-20 shrink-0 text-[0.62rem] text-ink/70">{label}</span>
       <div className="-my-1 flex gap-2 overflow-x-auto py-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible">{children}</div>
     </div>
   );

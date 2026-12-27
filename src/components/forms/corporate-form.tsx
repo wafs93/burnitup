@@ -58,7 +58,7 @@ export function CorporateForm({ programmeTypes }: { programmeTypes: string[] }) 
         <p role="alert" className="border-l-2 border-primary bg-primary/10 px-4 py-3 text-sm">{state.message}</p>
       )}
       <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-xs text-xs text-ink/55">We use these details only to respond to your enquiry.</p>
+        <p className="max-w-xs text-xs text-ink/70">We use these details only to respond to your enquiry.</p>
         <SubmitButton size="lg" pendingText="Sending">Send enquiry</SubmitButton>
       </div>
     </form>

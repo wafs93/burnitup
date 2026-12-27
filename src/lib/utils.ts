@@ -30,6 +30,12 @@ export function placeholderText(value: string) {
   return value.replace(/^\s*\[placeholder:?\s*/i, "").replace(/\]\s*$/, "");
 }
 
+/** Parent-brand headlines are set in sentence case. Text already in mixed case is left alone. */
+export function sentenceCase(text: string) {
+  if (text !== text.toUpperCase()) return text;
+  return text.toLowerCase().replace(/(^|[.!?]\s+)([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
+}
+
 /** One item per line (values, objectives). */
 export function lines(text: string | null | undefined) {
   return (text ?? "")

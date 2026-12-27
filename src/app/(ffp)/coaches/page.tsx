@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, MapPin, PlayCircle } from "lucide-react";
-import { EmptyState, PageHero, PlaceholderTag, SectionHeading } from "@/components/brand/bits";
+import { EmptyState, PageHero, SectionHeading } from "@/components/brand/bits";
 import { Media } from "@/components/brand/media";
 import { Reveal } from "@/components/brand/reveal";
 import { CoachCard } from "@/components/site/cards";
@@ -30,7 +30,7 @@ const FILTERS: { key: string; label: string; roles: Coach["role_type"][] }[] = [
 export default async function CoachesPage({ searchParams }: { searchParams: Promise<{ role?: string }> }) {
   const { role } = await searchParams;
   const [people, talks] = await Promise.all([getCoaches(), getTalks()]);
-  const filters = FILTERS.filter((f) => f.key !== "experts" || people.some((p) => p.role_type === "expert"));
+  const filters = FILTERS.filter((f) => people.some((p) => f.roles.includes(p.role_type)));
   const active = filters.find((f) => f.key === role);
   const shown = active ? people.filter((p) => active.roles.includes(p.role_type)) : people;
   const groups = (active ? [active] : filters).map((f) => ({ ...f, people: shown.filter((p) => f.roles.includes(p.role_type)) }));
@@ -49,14 +49,14 @@ export default async function CoachesPage({ searchParams }: { searchParams: Prom
         <Button asChild variant="outline" size="lg"><Link href="/contact?type=coach">Join as a coach or expert <ArrowRight /></Link></Button>
       </PageHero>
 
-      <nav aria-label="Filter by role" className="border-b hairline bg-surface">
+      {filters.length > 1 && <nav aria-label="Filter by role" className="border-b hairline bg-surface">
         <div className="container-x flex gap-2 overflow-x-auto py-4 [scrollbar-width:none]">
           <Chip href="/coaches" active={!active}>Everyone</Chip>
           {filters.map((f) => (
             <Chip key={f.key} href={`/coaches?role=${f.key}`} active={active?.key === f.key}>{f.label}</Chip>
           ))}
         </div>
-      </nav>
+      </nav>}
 
       {groups.map((g, gi) =>
         g.people.length || active ? (
@@ -127,10 +127,9 @@ function TalkCard({ talk, index, past }: { talk: Talk; index: number; past?: boo
         <Media src={talk.cover_image} alt={talk.title} word="TALK" variant={index} sizes="(min-width: 768px) 20vw, 100vw" className="absolute inset-0" />
       </div>
       <div className="flex flex-1 flex-col p-6">
-        <PlaceholderTag show={talk.is_placeholder} className="mb-3 self-start" />
         <h3 className="display text-3xl">{talk.title}</h3>
         {talk.speaker && <p className="mt-1 text-sm font-semibold text-primary">{talk.speaker.name}</p>}
-        {talk.description && <p className="mt-3 text-sm text-ink/60">{talk.description}</p>}
+        {talk.description && <p className="mt-3 text-sm text-ink/70">{talk.description}</p>}
         <ul className="mt-4 space-y-1.5 text-sm text-ink/70">
           {talk.starts_at && <li className="flex items-center gap-2"><CalendarDays className="size-4 text-primary" />{formatDate(talk.starts_at)}, {formatTime(talk.starts_at)}</li>}
           {talk.venue && <li className="flex items-center gap-2"><MapPin className="size-4 text-primary" />{talk.venue}</li>}

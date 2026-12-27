@@ -30,7 +30,7 @@ function ContactList({ settings }: { settings: Settings }) {
   return (
     <ul className="space-y-3 text-sm text-ink/70">
       {settings.contact_email && (
-        <li className="flex gap-2"><Mail className="mt-0.5 size-4 shrink-0 text-primary" /><a href={`mailto:${settings.contact_email}`} className="hover:text-primary">{settings.contact_email}</a></li>
+        <li className="flex gap-2"><Mail className="mt-0.5 size-4 shrink-0 text-primary" /><a href={`mailto:${settings.contact_email}`} className="min-w-0 [overflow-wrap:anywhere] hover:text-primary">{settings.contact_email.split("@")[0]}<wbr />@{settings.contact_email.split("@")[1]}</a></li>
       )}
       {settings.contact_phone && (
         <li className="flex gap-2"><Phone className="mt-0.5 size-4 shrink-0 text-primary" /><a href={`tel:${settings.contact_phone}`} className="hover:text-primary">{settings.contact_phone}</a></li>
@@ -78,17 +78,17 @@ export function FfpFooter({ settings, programmes }: { settings: Settings; progra
       <div className="container-x grid gap-14 py-20 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <OrgLogo src={org.logoUrl} name={org.name} size="lg" />
-          <p className="mt-6 max-w-sm text-ink/65">{blurb}</p>
+          <p className="mt-6 max-w-sm text-ink/75">{blurb}</p>
           <div className="mt-10">
-            <p className="eyebrow mb-3 text-ink/55">Newsletter</p>
-            <p className="mb-5 max-w-sm text-sm text-ink/60">Events, programmes and wellness news from across the initiative.</p>
+            <p className="eyebrow mb-3 text-ink/70">Newsletter</p>
+            <p className="mb-5 max-w-sm text-sm text-ink/70">Events, programmes and wellness news from across the initiative.</p>
             <NewsletterForm />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-4 lg:col-span-8 lg:pl-10">
           <div>
-            <p className="eyebrow mb-5 text-ink/50">Explore</p>
+            <p className="eyebrow mb-5 text-ink/70">Explore</p>
             <ul className="space-y-3 text-sm">
               {FFP_NAV.map((n) => (
                 <li key={n.href}><Link href={n.href} className="text-ink/75 transition-colors hover:text-primary">{n.label}</Link></li>
@@ -96,7 +96,7 @@ export function FfpFooter({ settings, programmes }: { settings: Settings; progra
             </ul>
           </div>
           <div>
-            <p className="eyebrow mb-5 text-ink/50">Initiatives</p>
+            <p className="eyebrow mb-5 text-ink/70">Initiatives</p>
             <ul className="space-y-3 text-sm">
               {programmes.map((p) => (
                 <li key={p.id}>
@@ -108,17 +108,19 @@ export function FfpFooter({ settings, programmes }: { settings: Settings; progra
             </ul>
           </div>
           <div>
-            <p className="eyebrow mb-5 text-ink/50">Get involved</p>
+            <p className="eyebrow mb-5 text-ink/70">Get involved</p>
             <ul className="space-y-3 text-sm">
               <li><Link href="/events" className="text-ink/75 hover:text-primary">Upcoming events</Link></li>
               <li><Link href="/community#join" className="text-ink/75 hover:text-primary">Join our community</Link></li>
+              <li><Link href="/volunteer" className="text-ink/75 hover:text-primary">Volunteer</Link></li>
+              <li><Link href="/nutrition" className="text-ink/75 hover:text-primary">Nutrition & wellness</Link></li>
               <li><Link href="/corporate-wellness#enquire" className="text-ink/75 hover:text-primary">Corporate wellness enquiry</Link></li>
               <li><Link href="/partners#enquire" className="text-ink/75 hover:text-primary">Partner with us</Link></li>
               <li><Link href="/partners" className="text-ink/75 hover:text-primary">Partners</Link></li>
             </ul>
           </div>
           <div className="col-span-2 sm:col-span-1">
-            <p className="eyebrow mb-5 text-ink/50">Connect</p>
+            <p className="eyebrow mb-5 text-ink/70">Connect</p>
             <Socials settings={settings} />
             <ContactList settings={settings} />
           </div>
@@ -126,9 +128,9 @@ export function FfpFooter({ settings, programmes }: { settings: Settings; progra
       </div>
 
       <div className="border-t hairline">
-        <div className="container-x flex flex-col gap-2 py-6 text-xs text-ink/50 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-x flex flex-col gap-2 py-6 text-xs text-ink/70 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} {org.name}. All rights reserved.</p>
-          <p>A not-for-profit wellness initiative.</p>
+          <p>A registered non-profit organisation.</p>
         </div>
       </div>
     </footer>
@@ -148,17 +150,17 @@ export function BurnFooter({ settings }: { settings: Settings }) {
       <div className="container-x relative grid gap-14 py-20 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <Logo src={settings.logo_url} size="lg" />
-          <p className="mt-6 max-w-md text-ink/60">{settings.brand_description}</p>
+          <p className="mt-6 max-w-md text-ink/70">{settings.brand_description}</p>
           <div className="mt-10">
-            <p className="eyebrow mb-4 text-ink/50">Stay in the loop</p>
-            <p className="mb-5 max-w-md text-sm text-ink/50">New events, workouts and community news, straight to your inbox.</p>
+            <p className="eyebrow mb-4 text-ink/70">Stay in the loop</p>
+            <p className="mb-5 max-w-md text-sm text-ink/70">New events, workouts and community news, straight to your inbox.</p>
             <NewsletterForm />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-7 lg:pl-10">
           <div>
-            <p className="eyebrow mb-5 text-ink/50">BURN IT UP!</p>
+            <p className="eyebrow mb-5 text-ink/70">BURN IT UP!</p>
             <ul className="space-y-3">
               {BURN_NAV.map((n) => (
                 <li key={n.href}><Link href={n.href} className="text-ink/75 transition-colors hover:text-primary">{n.label === "BURN IT UP!" ? "Programme home" : n.label}</Link></li>
@@ -166,7 +168,7 @@ export function BurnFooter({ settings }: { settings: Settings }) {
             </ul>
           </div>
           <div>
-            <p className="eyebrow mb-5 text-ink/50">Take part</p>
+            <p className="eyebrow mb-5 text-ink/70">Take part</p>
             <ul className="space-y-3">
               <li><Link href="/burnitup/events" className="text-ink/75 hover:text-primary">Upcoming events</Link></li>
               <li><Link href="/community#join" className="text-ink/75 hover:text-primary">Become a member</Link></li>
@@ -175,7 +177,7 @@ export function BurnFooter({ settings }: { settings: Settings }) {
             </ul>
           </div>
           <div className="col-span-2 sm:col-span-1">
-            <p className="eyebrow mb-5 text-ink/50">Connect</p>
+            <p className="eyebrow mb-5 text-ink/70">Connect</p>
             <Socials settings={settings} />
             <ContactList settings={settings} />
           </div>
@@ -189,9 +191,9 @@ export function BurnFooter({ settings }: { settings: Settings }) {
       </div>
 
       <div className="border-t hairline">
-        <div className="container-x flex flex-col gap-3 py-6 text-xs text-ink/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-x flex flex-col gap-3 py-6 text-xs text-ink/70 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} {org.name}. BURN IT UP! is a programme of {org.name}.</p>
-          <Link href="/" className="inline-flex items-center gap-1 text-ink/60 hover:text-primary">
+          <Link href="/" className="inline-flex items-center gap-1 text-ink/70 hover:text-primary">
             Visit {org.shortName} <ArrowUpRight className="size-3" />
           </Link>
         </div>

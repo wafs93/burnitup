@@ -64,7 +64,7 @@ function Label({ field }: { field: FieldDef }) {
 
 function Help({ field, error }: { field: FieldDef; error?: string }) {
   if (error) return <p role="alert" className="mt-1.5 text-xs text-primary">{error}</p>;
-  if (field.hint) return <p className="mt-1.5 text-xs text-ink/40">{field.hint}</p>;
+  if (field.hint) return <p className="mt-1.5 text-xs text-ink/70">{field.hint}</p>;
   return null;
 }
 

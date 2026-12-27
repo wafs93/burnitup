@@ -145,7 +145,7 @@ export default async function AdminHome() {
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="font-mono text-xs text-primary">{r.reference}</p>
-                      <p className="text-xs text-ink/40">{formatDate(r.created_at, { day: "numeric", month: "short", year: undefined })}</p>
+                      <p className="text-xs text-ink/70">{formatDate(r.created_at, { day: "numeric", month: "short", year: undefined })}</p>
                     </div>
                   </li>
                 );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/brand/bits";
@@ -29,7 +30,11 @@ export default async function BurnEventsPage({ searchParams }: { searchParams: P
         title={<>Show up. <span className="text-primary">Burn it up.</span></>}
         intro="Community workouts, special editions and fitness days where the whole gang trains together. Find your next burn and lock in your spot."
       >
-        <Button asChild size="lg"><a href="#register">Register for an event <ArrowRight /></a></Button>
+        {upcoming.length > 0 ? (
+          <Button asChild size="lg"><a href="#register">Register for an event <ArrowRight /></a></Button>
+        ) : (
+          <Button asChild size="lg"><Link href="/community#join">Tell me the next date <ArrowRight /></Link></Button>
+        )}
         <Button asChild size="lg" variant="outline"><a href="#archive">Event archive</a></Button>
       </PageHero>
       <EventsListing

@@ -3,6 +3,7 @@ import { BurnFooter, FfpFooter } from "@/components/site/footer";
 import { BurnHeader, FfpHeader } from "@/components/site/header";
 import { getProgrammes, getSettings, orgSettings } from "@/lib/data";
 import { BURN_NAV, FFP_CTA, FFP_NAV, FFP_SECONDARY_CTA } from "@/lib/nav";
+import { FOUNDERS } from "@/lib/official";
 import { SITE_URL, safeColor } from "@/lib/utils";
 
 /** Brand colours set in the dashboard override the temporary parent palette. */
@@ -28,9 +29,11 @@ export async function FfpShell({ children }: { children: React.ReactNode }) {
     name: org.name,
     alternateName: org.shortName,
     url: SITE_URL,
-    description: "A not-for-profit wellness initiative: community fitness events, health and fitness education, corporate wellness programmes and expert coaching.",
+    description: "A registered community wellness organisation in Nigeria that brings faith, fitness and wellness together through community workouts, wellness seminars and sports events.",
+    foundingDate: "2024-08",
+    founder: FOUNDERS.map((name) => ({ "@type": "Person", name })),
     areaServed: "Nigeria",
-    ...(org.logoUrl ? { logo: org.logoUrl } : {}),
+    logo: org.logoUrl || `${SITE_URL}/brand/fit-for-purpose.svg`,
     ...(settings.contact_email ? { email: settings.contact_email } : {}),
     ...(settings.contact_phone ? { telephone: settings.contact_phone } : {}),
     sameAs: [settings.instagram_url, settings.tiktok_url, settings.youtube_url, settings.x_url].filter(Boolean),
@@ -46,7 +49,7 @@ export async function FfpShell({ children }: { children: React.ReactNode }) {
         nav={FFP_NAV}
         cta={FFP_CTA}
         secondary={FFP_SECONDARY_CTA}
-        strapline="A not-for-profit wellness initiative"
+        strapline="Faith, fitness and wellness, together"
       />
       <main id="main" className="flex-1">{children}</main>
       <FfpFooter settings={settings} programmes={programmes} />

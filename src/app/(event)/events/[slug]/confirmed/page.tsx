@@ -53,14 +53,14 @@ export default async function ConfirmedPage({
 
         {ref && (
           <div className="mx-auto mt-10 inline-block border border-dashed border-primary/60 px-8 py-5">
-            <p className="eyebrow text-ink/50">Booking reference</p>
+            <p className="eyebrow text-ink/70">Booking reference</p>
             <p className="display mt-2 text-5xl tracking-wide">{ref}</p>
           </div>
         )}
 
         <div className="mx-auto mt-10 grid max-w-xl gap-px bg-ink/10 text-left sm:grid-cols-2">
-          <div className="flex gap-3 bg-paper p-5"><Clock className="size-5 text-primary" /><div><p className="eyebrow text-[0.6rem] text-ink/45">When</p><p className="mt-1">{formatDate(event.starts_at)}, {time}</p></div></div>
-          <div className="flex gap-3 bg-paper p-5"><MapPin className="size-5 text-primary" /><div><p className="eyebrow text-[0.6rem] text-ink/45">Where</p><p className="mt-1">{place || "To be announced"}</p></div></div>
+          <div className="flex gap-3 bg-paper p-5"><Clock className="size-5 text-primary" /><div><p className="eyebrow text-[0.6rem] text-ink/70">When</p><p className="mt-1">{formatDate(event.starts_at)}, {time}</p></div></div>
+          <div className="flex gap-3 bg-paper p-5"><MapPin className="size-5 text-primary" /><div><p className="eyebrow text-[0.6rem] text-ink/70">Where</p><p className="mt-1">{place || "To be announced"}</p></div></div>
         </div>
 
         <div className="mt-10 flex flex-wrap justify-center gap-3">
@@ -73,7 +73,7 @@ export default async function ConfirmedPage({
             <a href={settings.instagram_url} target="_blank" rel="noopener noreferrer"><InstagramIcon /> Follow for updates</a>
           </Button>
         </div>
-        <p className="mt-10 text-sm text-ink/45">
+        <p className="mt-10 text-sm text-ink/70">
           Need to change something? <Link href="/contact" className="underline decoration-primary underline-offset-4 hover:text-ink">Contact us</Link> with your reference.
         </p>
       </div>

@@ -5,7 +5,7 @@ import { fontVariables } from "./fonts";
 import "./globals.css";
 
 const description =
-  "Fit For Purpose Wellness Initiative is a not-for-profit wellness initiative in Nigeria: community fitness events, health and fitness education, corporate wellness programmes and expert coaching. Home of BURN IT UP!";
+  "Fit For Purpose Wellness Initiative brings faith, fitness and wellness together in Nigeria through community workouts, wellness seminars and sports events. Home of BURN IT UP!";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -35,7 +35,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f2ec" },
+    { media: "(prefers-color-scheme: light)", color: "#fdfef1" },
     { media: "(prefers-color-scheme: dark)", color: "#070707" },
   ],
 };

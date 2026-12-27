@@ -9,9 +9,9 @@ import {
   fallbackPartners,
   fallbackProgrammes,
   fallbackSettings,
-  fallbackWorkouts,
 } from "./fallback";
 import { eventPhase, isUpcoming } from "./events";
+import { OFFICIAL_WORKOUTS, isSelf, real, withOfficialProgramme, withOfficialSettings } from "./official";
 import type {
   Article,
   Coach,
@@ -31,7 +31,7 @@ import type {
   Testimonial,
   Workout,
 } from "./types";
-import { ORG_NAME, ORG_SHORT_NAME } from "./utils";
+import { ORG_NAME, ORG_SHORT_NAME, sentenceCase } from "./utils";
 
 export { isUpcoming } from "./events";
 
@@ -50,15 +50,15 @@ export type OwnerFilter = undefined | "parent" | string;
 // Settings
 // ---------------------------------------------------------------------
 export const getSettings = cache(async (): Promise<Settings> => {
-  if (!supabaseConfigured) return fallbackSettings;
+  if (!supabaseConfigured) return withOfficialSettings(fallbackSettings);
   const { data, error } = await db().from("site_settings").select("key,value");
   if (error) {
     logError("settings", error);
-    return fallbackSettings;
+    return withOfficialSettings(fallbackSettings);
   }
   const settings: Settings = { ...fallbackSettings };
   for (const row of data ?? []) settings[row.key] = row.value ?? "";
-  return settings;
+  return withOfficialSettings(settings);
 });
 
 /** Organisation-level settings with safe defaults. */
@@ -73,14 +73,14 @@ export function orgSettings(s: Settings) {
     vision: s.org_vision || "",
     values: s.org_values || "",
     objectives: s.org_objectives || "",
-    heroHeadline: s.home_hero_headline || "BUILDING HEALTHIER PEOPLE. STRONGER COMMUNITIES.",
+    heroHeadline: sentenceCase(s.home_hero_headline || "BUILDING HEALTHIER PEOPLE. STRONGER COMMUNITIES."),
     heroText: s.home_hero_text || "",
     heroImage: s.home_hero_image || "",
-    corporateHeadline: s.corporate_headline || "HEALTHIER TEAMS. STRONGER ORGANISATIONS.",
+    corporateHeadline: sentenceCase(s.corporate_headline || "HEALTHIER TEAMS. STRONGER ORGANISATIONS."),
     corporateIntro: s.corporate_intro || "",
     corporateHeroImage: s.corporate_hero_image || "",
     corporateFaqs: s.corporate_faqs || "",
-    finalCtaHeadline: s.final_cta_headline || "YOUR WELLNESS JOURNEY STARTS HERE.",
+    finalCtaHeadline: sentenceCase(s.final_cta_headline || "YOUR WELLNESS JOURNEY STARTS HERE."),
     brand: { primary: s.brand_primary, accent: s.brand_accent, ink: s.brand_ink, paper: s.brand_paper },
   };
 }
@@ -89,13 +89,13 @@ export function orgSettings(s: Settings) {
 // Programmes and categories
 // ---------------------------------------------------------------------
 export const getProgrammes = cache(async (): Promise<Programme[]> => {
-  if (!supabaseConfigured) return fallbackProgrammes;
+  if (!supabaseConfigured) return fallbackProgrammes.map(withOfficialProgramme);
   const { data, error } = await db().from("programmes").select("*").eq("published", true).order("sort_order").order("name");
   if (error) {
     logError("programmes", error);
     return [];
   }
-  return (data as Programme[]) ?? [];
+  return ((data as Programme[]) ?? []).map(withOfficialProgramme);
 });
 
 export const getProgrammeBySlug = cache(async (slug: string): Promise<Programme | null> => {
@@ -209,12 +209,12 @@ export async function getRegistrationCount(eventId: string): Promise<number> {
 // People and partners
 // ---------------------------------------------------------------------
 export const getCoaches = cache(async (role?: Coach["role_type"]): Promise<Coach[]> => {
-  if (!supabaseConfigured) return fallbackCoaches.filter((c) => !role || c.role_type === role);
+  if (!supabaseConfigured) return real(fallbackCoaches).filter((c) => !role || c.role_type === role);
   let q = db().from("coaches").select("*").eq("published", true).order("sort_order").order("name");
   if (role) q = q.eq("role_type", role);
   const { data, error } = await q;
   if (error) logError("coaches", error);
-  return (data as Coach[]) ?? [];
+  return real((data as Coach[]) ?? []);
 });
 
 type RawPartner = Partner & { event_partners?: { events: (Pick<EventRow, "id" | "slug" | "title" | "starts_at"> & { published: boolean }) | null }[] };
@@ -222,7 +222,7 @@ type RawPartner = Partner & { event_partners?: { events: (Pick<EventRow, "id" | 
 export const getPartners = cache(async (): Promise<PartnerWithEvents[]> => {
   if (!supabaseConfigured) {
     const xmas = fallbackEvents[0];
-    return fallbackPartners.map((p) => ({ ...p, events: [{ id: xmas.id, slug: xmas.slug, title: xmas.title, starts_at: xmas.starts_at }] }));
+    return fallbackPartners.filter((p) => !isSelf(p)).map((p) => ({ ...p, events: [{ id: xmas.id, slug: xmas.slug, title: xmas.title, starts_at: xmas.starts_at }] }));
   }
   const { data, error } = await db()
     .from("partners")
@@ -234,7 +234,7 @@ export const getPartners = cache(async (): Promise<PartnerWithEvents[]> => {
     logError("partners", error);
     return [];
   }
-  return ((data as RawPartner[]) ?? []).map(({ event_partners, ...p }) => ({
+  return ((data as RawPartner[]) ?? []).filter((p) => !isSelf(p)).map(({ event_partners, ...p }) => ({
     ...p,
     events: (event_partners ?? [])
       .map((r) => r.events)
@@ -291,31 +291,32 @@ function matchesOwner(programmeId: string | null | undefined, owner: OwnerFilter
 }
 
 export const getWorkouts = cache(async (owner?: OwnerFilter): Promise<Workout[]> => {
-  if (!supabaseConfigured) return fallbackWorkouts.filter((w) => matchesOwner(w.programme_id, owner));
+  if (!supabaseConfigured) return OFFICIAL_WORKOUTS;
   const { data, error } = await byOwner(db().from("workouts").select("*").eq("published", true), owner).order("sort_order").order("title");
   if (error) logError("workouts", error);
-  return (data as Workout[]) ?? [];
+  const rows = real((data as Workout[]) ?? []);
+  return rows.length ? rows : OFFICIAL_WORKOUTS;
 });
 
 export const getArticles = cache(async (): Promise<Article[]> => {
-  if (!supabaseConfigured) return fallbackArticles;
+  if (!supabaseConfigured) return real(fallbackArticles);
   const { data, error } = await db().from("articles").select("*").eq("published", true).order("published_at", { ascending: false });
   if (error) logError("articles", error);
-  return (data as Article[]) ?? [];
+  return real((data as Article[]) ?? []);
 });
 
 export const getArticleBySlug = cache(async (slug: string): Promise<Article | null> => {
-  if (!supabaseConfigured) return fallbackArticles.find((a) => a.slug === slug) ?? null;
+  if (!supabaseConfigured) return real(fallbackArticles).find((a) => a.slug === slug) ?? null;
   const { data, error } = await db().from("articles").select("*").eq("slug", slug).eq("published", true).maybeSingle();
   if (error) logError("article", error);
-  return (data as Article) ?? null;
+  return data && !(data as Article).is_placeholder ? (data as Article) : null;
 });
 
 export const getTalks = cache(async (): Promise<Talk[]> => {
   if (!supabaseConfigured) return [];
   const { data, error } = await db().from("talks").select("*, speaker:coaches(*)").eq("published", true).order("starts_at", { ascending: true, nullsFirst: false });
   if (error) logError("talks", error);
-  return (data as Talk[]) ?? [];
+  return real((data as Talk[]) ?? []);
 });
 
 export const getStories = cache(async (owner?: OwnerFilter): Promise<Story[]> => {

@@ -49,7 +49,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
 
       <nav aria-label="Filter community content by programme" className="border-b hairline bg-surface">
         <div className="container-x flex items-center gap-2 overflow-x-auto py-4 [scrollbar-width:none]">
-          <span className="eyebrow mr-2 shrink-0 text-[0.62rem] text-ink/50">Show</span>
+          <span className="eyebrow mr-2 shrink-0 text-[0.62rem] text-ink/70">Show</span>
           {filters.map((f) => {
             const active = (f.slug ?? "") === (programmeSlug && (selected || programmeSlug === "fit-for-purpose") ? programmeSlug : "");
             return (
@@ -70,11 +70,11 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
         </div>
       </nav>
 
-      <section className="py-20 md:py-28">
+      {mosaicImages.length > 0 && <section className="py-20 md:py-28">
         <div className="container-x">
-          <PhotoMosaic images={mosaicImages} words={["TOGETHER", "WELLNESS", "COMMUNITY", "MOVEMENT", "HEALTH"]} />
+          <PhotoMosaic images={mosaicImages} />
         </div>
-      </section>
+      </section>}
 
       <Marquee items={["HEALTHIER PEOPLE", "STRONGER COMMUNITIES", "MOVE TOGETHER", "LEARN TOGETHER"]} />
 
@@ -86,9 +86,8 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
           <ol className="grid gap-px bg-ink/10 sm:grid-cols-2 lg:col-span-7">
             {ACTIVITIES.map((a, i) => (
               <Reveal as="li" key={a.title} delay={i * 0.06} className="bg-paper p-7">
-                <span className="eyebrow text-primary">0{i + 1}</span>
                 <h3 className="display mt-4 text-3xl">{a.title}</h3>
-                <p className="mt-3 text-sm text-ink/60">{a.text}</p>
+                <p className="mt-3 text-sm text-ink/70">{a.text}</p>
               </Reveal>
             ))}
           </ol>
@@ -112,7 +111,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
                       )}
                     </div>
                     <h3 className="display mt-6 text-4xl">{s.title}</h3>
-                    <div className="mt-3 space-y-3 text-ink/65">{paragraphs(s.body).map((p, j) => <p key={j}>{p}</p>)}</div>
+                    <div className="mt-3 space-y-3 text-ink/75">{paragraphs(s.body).map((p, j) => <p key={j}>{p}</p>)}</div>
                   </Reveal>
                 );
               })}
@@ -128,7 +127,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
         </div>
       </section>
 
-      {(moreImages.length > 0 || past.length > 0) && (
+      {moreImages.length > 0 && (
         <section className="border-t hairline py-20 md:py-28">
           <div className="container-x">
             <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">

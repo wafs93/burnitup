@@ -6,8 +6,8 @@ export const FFP_NAV = [
   { href: "/events", label: "Events" },
   { href: "/corporate-wellness", label: "Corporate Wellness" },
   { href: "/coaches", label: "Coaches & Experts" },
-  { href: "/nutrition", label: "Nutrition & Wellness" },
   { href: "/community", label: "Community" },
+  { href: "/volunteer", label: "Volunteer" },
   { href: "/contact", label: "Contact Us" },
 ] as const;
 

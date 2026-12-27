@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Quote } from "lucide-react";
-import { BrandArt, Media } from "@/components/brand/media";
+import { Media } from "@/components/brand/media";
 import { Reveal } from "@/components/brand/reveal";
 import { SectionHeading } from "@/components/brand/bits";
 import { InstagramIcon } from "@/components/brand/social-icons";
@@ -78,7 +78,7 @@ export function Testimonials({ items, showForm = true, emptyText }: { items: Tes
                   {t.photo && <Image src={t.photo} alt="" width={40} height={40} className="size-10 rounded-full object-cover" />}
                   <div>
                     <p className="font-bold">{t.name}</p>
-                    {t.context && <p className="text-xs text-ink/50">{t.context}</p>}
+                    {t.context && <p className="text-xs text-ink/70">{t.context}</p>}
                   </div>
                 </footer>
               </li>
@@ -88,7 +88,7 @@ export function Testimonials({ items, showForm = true, emptyText }: { items: Tes
           <div className="border border-dashed border-ink/15 p-8 md:p-12">
             <Quote className="size-9 text-primary" />
             <p className="display mt-6 text-4xl md:text-5xl">Your story belongs here.</p>
-            <p className="mt-4 max-w-md text-ink/60">
+            <p className="mt-4 max-w-md text-ink/70">
               {emptyText ?? "Member experiences appear here once they are shared and approved by the team. Been to one of our sessions? Tell us how it went."}
             </p>
           </div>
@@ -96,7 +96,7 @@ export function Testimonials({ items, showForm = true, emptyText }: { items: Tes
       </div>
       {showForm && (
         <div className="lg:col-span-5">
-          <p className="eyebrow mb-6 text-ink/55">Share your experience</p>
+          <p className="eyebrow mb-6 text-ink/70">Share your experience</p>
           <TestimonialForm />
         </div>
       )}
@@ -107,17 +107,15 @@ export function Testimonials({ items, showForm = true, emptyText }: { items: Tes
 export function InstagramSection({ images, settings }: { images: GalleryImage[]; settings: Settings }) {
   const url = settings.instagram_url || "https://www.instagram.com/burnitup_ng/";
   const handle = settings.instagram_handle || "@burnitup_ng";
-  const tiles: Pick<GalleryImage, "id" | "image_url" | "caption" | "link_url">[] = images.length
-    ? images.slice(0, 6)
-    : Array.from({ length: 6 }, (_, i) => ({ id: `ig${i}`, image_url: "", caption: null, link_url: null }));
+  const tiles = images.slice(0, 6);
   return (
     <section className="py-24 md:py-32" aria-labelledby="ig-title">
       <div className="container-x">
-        <div className="mb-12 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <div className={cn("flex flex-col justify-between gap-8 md:flex-row md:items-end", tiles.length > 0 && "mb-12")}>
           <Reveal>
             <div className="mb-5 flex items-center gap-3">
               <InstagramIcon className="size-4 text-primary" />
-              <span className="eyebrow text-ink/60">On the gram</span>
+              <span className="eyebrow text-ink/70">On the gram</span>
             </div>
             <h2 id="ig-title" className="display text-[clamp(2.6rem,7vw,6rem)]">
               {handle}
@@ -129,15 +127,12 @@ export function InstagramSection({ images, settings }: { images: GalleryImage[];
             </a>
           </Button>
         </div>
+        {tiles.length > 0 && (
         <ul className="grid grid-cols-3 gap-1.5 md:grid-cols-6 md:gap-2">
           {tiles.map((img, i) => (
             <li key={img.id} className="group relative aspect-square overflow-hidden">
               <a href={img.link_url || url} target="_blank" rel="noopener noreferrer" aria-label={img.caption || `Open ${handle} on Instagram`} className="absolute inset-0">
-                {img.image_url ? (
-                  <Image src={img.image_url} alt={img.caption || "BURN IT UP! on Instagram"} fill sizes="(min-width: 768px) 16vw, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-110" />
-                ) : (
-                  <BrandArt word={["BURN", "IT", "UP", "GANG", "SWEAT", "OTA"][i]} variant={i} />
-                )}
+                <Image src={img.image_url} alt={img.caption || "BURN IT UP! on Instagram"} fill sizes="(min-width: 768px) 16vw, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-110" />
                 <span className="absolute inset-0 flex items-center justify-center bg-primary/0 transition-colors group-hover:bg-primary/60">
                   <InstagramIcon className="size-7 text-on-primary opacity-0 transition-opacity group-hover:opacity-100" />
                 </span>
@@ -145,6 +140,7 @@ export function InstagramSection({ images, settings }: { images: GalleryImage[];
             </li>
           ))}
         </ul>
+        )}
       </div>
     </section>
   );
@@ -155,7 +151,7 @@ export function PartnerStrip({ partners, title = "Partners" }: { partners: (Part
   return (
     <div className="border-y hairline">
       <div className="container-x flex flex-col gap-6 py-10 md:flex-row md:items-center md:gap-12">
-        <p className="eyebrow shrink-0 text-ink/50">{title}</p>
+        <p className="eyebrow shrink-0 text-ink/70">{title}</p>
         <ul className="flex flex-wrap items-center gap-x-12 gap-y-6">
           {partners.map((p) => (
             <li key={p.id}>
@@ -166,7 +162,7 @@ export function PartnerStrip({ partners, title = "Partners" }: { partners: (Part
                   <span className="display text-3xl md:text-4xl">{p.name}</span>
                 )}
                 {p.tier === "event_partner" && "events" in p && p.events[0] && (
-                  <span className="mt-1 block text-xs text-ink/55">Event partner, {p.events[0].title}</span>
+                  <span className="mt-1 block text-xs text-ink/70">Event partner, {p.events[0].title}</span>
                 )}
               </Link>
             </li>

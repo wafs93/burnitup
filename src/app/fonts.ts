@@ -5,8 +5,8 @@ import localFont from "next/font/local";
  *
  * BURN IT UP! programme: Anton (display) + Archivo (body). Keep as is.
  *
- * Fit For Purpose (parent): TEMPORARY choice until the official brand fonts
- * are supplied. To swap, drop the new .woff2 files in src/fonts and change
+ * Fit For Purpose (parent): Rubik, chosen to match the rounded lettering of
+ * the official logo. To swap, drop the new .woff2 files in src/fonts and change
  * the two `src` paths below. The CSS variables (--font-parent-display and
  * --font-parent-body) stay the same, so nothing else needs to change.
  */
@@ -25,12 +25,12 @@ export const archivo = localFont({
   weight: "100 900",
 });
 
-/** Parent display font (headings). Fraunces, SIL Open Font License. */
+/** Parent display font (headings). Rubik, SIL Open Font License. */
 export const parentDisplay = localFont({
-  src: "../fonts/fraunces.woff2",
+  src: "../fonts/rubik.woff2",
   variable: "--font-parent-display",
   display: "swap",
-  weight: "300 700",
+  weight: "300 900",
 });
 
 /** Parent body font. Shares Archivo with BURN IT UP! to keep the two identities related. */

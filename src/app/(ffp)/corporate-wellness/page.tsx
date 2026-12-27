@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
-import { PlaceholderBlock, SectionHeading } from "@/components/brand/bits";
+import { SectionHeading } from "@/components/brand/bits";
 import { Media } from "@/components/brand/media";
 import { Reveal } from "@/components/brand/reveal";
 import { CorporateForm } from "@/components/forms/corporate-form";
@@ -72,7 +72,7 @@ export default async function CorporateWellnessPage() {
           <Reveal className="lg:col-span-7">
             <div className="mb-6 flex items-center gap-3">
               <span className="h-px w-8 bg-primary" />
-              <span className="eyebrow text-ink/60">Corporate wellness</span>
+              <span className="eyebrow text-ink/70">Corporate wellness</span>
             </div>
             <h1 className="display text-[clamp(2.8rem,7vw,6.2rem)]">
               {headline.map((l, i) => (
@@ -81,7 +81,7 @@ export default async function CorporateWellnessPage() {
             </h1>
             <p className="mt-8 max-w-xl text-lg leading-relaxed text-ink/75 md:text-xl">{org.corporateIntro}</p>
             <div className="mt-10 flex flex-wrap gap-3">
-              <Button asChild size="lg"><a href="#enquire">Plan a corporate wellness experience <ArrowRight /></a></Button>
+              <Button asChild size="lg"><a href="#enquire">Plan a programme <ArrowRight /></a></Button>
               <Button asChild size="lg" variant="outline"><a href="#services">Our services</a></Button>
             </div>
           </Reveal>
@@ -148,7 +148,7 @@ export default async function CorporateWellnessPage() {
           <ul className="lg:col-span-8">
             {FORMATS.map((f, i) => (
               <li key={f.title} className="grid gap-2 border-t hairline py-6 last:border-b md:grid-cols-12 md:items-baseline">
-                <span className="eyebrow text-ink/45 md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
+                <span className="eyebrow text-ink/70 md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="display text-3xl md:col-span-5">{f.title}</h3>
                 <p className="text-ink/70 md:col-span-6">{f.text}</p>
               </li>
@@ -180,13 +180,13 @@ export default async function CorporateWellnessPage() {
               {faqs.map((f, i) => (
                 <details key={i} className="group border-t hairline py-6 last:border-b [&_summary::-webkit-details-marker]:hidden">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold md:text-xl">
-                    {isPlaceholder(f.q) ? <span className="text-ink/60">Placeholder question: {placeholderText(f.q)}</span> : f.q}
+                    {f.q}
                     <span className="relative size-4 shrink-0">
                       <span className="absolute top-1/2 h-0.5 w-full -translate-y-1/2 bg-primary" />
                       <span className="absolute left-1/2 h-full w-0.5 -translate-x-1/2 bg-primary transition-transform group-open:rotate-90 group-open:opacity-0" />
                     </span>
                   </summary>
-                  <div className="mt-4 max-w-2xl text-ink/70">{isPlaceholder(f.a) ? <PlaceholderBlock text={placeholderText(f.a)} /> : f.a}</div>
+                  <div className="mt-4 max-w-2xl text-ink/70">{f.a}</div>
                 </details>
               ))}
             </div>
@@ -203,7 +203,7 @@ export default async function CorporateWellnessPage() {
               title={<span id="enquire-title">Plan a corporate wellness experience</span>}
               intro="Tell us a little about your organisation. We will get back to you to talk through options."
             />
-            <p className="mt-8 text-sm text-ink/60">
+            <p className="mt-8 text-sm text-ink/70">
               Prefer to talk first? <Link href="/contact" className="text-ink underline decoration-primary underline-offset-4 hover:text-primary">Contact us</Link>.
             </p>
           </div>

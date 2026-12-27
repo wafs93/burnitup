@@ -115,12 +115,12 @@ Gallery photos, stories, testimonials, workouts and partners can belong to a pro
 ## Brand
 
 - The parent site uses `data-brand="ffp"`, BURN IT UP! uses `data-brand="burnitup"`. Colours and fonts are CSS variables in `src/app/globals.css` (`--brand-ink`, `--brand-paper`, `--brand-primary`, `--brand-accent`, `--brand-muted`, `--font-display`, `--font-body`).
-- The parent palette and display font (Fraunces) are temporary. Set official colours in Admin > Organisation > Brand colours, or change the `[data-brand="ffp"]` block. Fonts are loaded in `src/app/fonts.ts`.
-- Until an official logo is uploaded, the parent site shows a text lockup. The `src/app/icon.svg` favicon is a temporary monogram.
+- The parent palette comes from the official logo (olive and lime) and the display font is Rubik. Override colours in Admin > Organisation > Brand colours, or change the `[data-brand="ffp"]` block. Fonts are loaded in `src/app/fonts.ts`.
+- The official logos are built in (`src/components/brand/ffp-mark.tsx`, `public/brand`). A logo uploaded in the dashboard replaces them.
 
 ## Content to confirm
 
-Nothing about the organisation has been invented. Missing content shows a visible "Placeholder" label until it is supplied in the dashboard.
+Nothing about the organisation has been invented. Official content supplied in December 2026 lives in `src/lib/official.ts`. It is shown wherever the dashboard still holds "[Placeholder ...]" text; anything typed in the dashboard replaces it. Sample coaches, articles and workouts are hidden from the public site.
 
 | Item | Where to add it |
 | --- | --- |

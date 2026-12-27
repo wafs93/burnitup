@@ -112,7 +112,6 @@ function MobileMenu({
                     isActive(item.href) ? "text-primary" : "text-ink hover:text-primary"
                   )}
                 >
-                  <span className="font-sans text-xs font-bold tracking-widest text-ink/30">{String(i + 1).padStart(2, "0")}</span>
                   {item.label}
                 </Link>
               </motion.div>
@@ -171,11 +170,11 @@ export function FfpHeader({
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-out-expo",
-          scrolled || open ? "border-b hairline bg-paper/90 backdrop-blur-xl" : "bg-paper/0"
+          scrolled || open ? "border-b hairline bg-paper/95 backdrop-blur-xl" : "bg-paper"
         )}
       >
         <div className={cn("hidden overflow-hidden border-b hairline transition-all duration-500 md:block", scrolled ? "max-h-0 border-transparent" : "max-h-10")}>
-          <div className="container-x flex h-9 items-center justify-between text-xs text-ink/60">
+          <div className="container-x flex h-9 items-center justify-between text-xs text-ink/70">
             <p>{strapline}</p>
             <div className="flex items-center gap-6">
               <Link href="/burnitup" className="hover:text-primary">Home of BURN IT UP!</Link>
@@ -195,7 +194,7 @@ export function FfpHeader({
                 key={item.href}
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
-                className={cn("relative whitespace-nowrap text-[0.84rem] font-medium transition-colors hover:text-primary", isActive(item.href) ? "text-ink" : "text-ink/65")}
+                className={cn("relative whitespace-nowrap text-[0.84rem] font-medium transition-colors hover:text-primary", isActive(item.href) ? "text-ink" : "text-ink/75")}
               >
                 {item.label}
                 {isActive(item.href) && <motion.span layoutId="ffp-nav-underline" className="absolute -bottom-2 left-0 h-px w-full bg-primary" />}
@@ -247,8 +246,8 @@ export function BurnHeader({
       >
         <div className={cn("overflow-hidden border-b hairline transition-all duration-500", scrolled ? "max-h-0 border-transparent" : "max-h-10")}>
           <div className="container-x flex h-8 items-center justify-between gap-4">
-            <p className="eyebrow truncate text-[0.6rem] text-ink/60">Part of {parentName}</p>
-            <Link href="/" className="inline-flex shrink-0 items-center gap-1.5 eyebrow text-[0.6rem] text-ink/60 transition-colors hover:text-primary">
+            <p className="eyebrow truncate text-[0.6rem] text-ink/70">Part of {parentName}</p>
+            <Link href="/" className="inline-flex shrink-0 items-center gap-1.5 eyebrow text-[0.6rem] text-ink/70 transition-colors hover:text-primary">
               <ArrowLeft className="size-3" /> <span className="hidden sm:inline">Visit</span> Fit For Purpose
             </Link>
           </div>
@@ -266,7 +265,7 @@ export function BurnHeader({
                 aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
                   "relative text-[0.78rem] font-semibold uppercase tracking-[0.12em] transition-colors hover:text-ink",
-                  isActive(item.href) ? "text-ink" : "text-ink/60"
+                  isActive(item.href) ? "text-ink" : "text-ink/70"
                 )}
               >
                 {item.label}
@@ -276,7 +275,7 @@ export function BurnHeader({
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link href="/contact" className="hidden text-[0.78rem] font-semibold uppercase tracking-[0.12em] text-ink/60 hover:text-ink xl:block">
+            <Link href="/contact" className="hidden text-[0.78rem] font-semibold uppercase tracking-[0.12em] text-ink/70 hover:text-ink xl:block">
               Contact
             </Link>
             <Button asChild size="sm" className="hidden sm:inline-flex">
@@ -292,7 +291,7 @@ export function BurnHeader({
         isActive={isActive}
         cta={cta}
         footer={
-          <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-ink/60 hover:text-ink">
+          <a href={instagramUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-ink/70 hover:text-ink">
             <InstagramIcon /> {instagramHandle}
           </a>
         }

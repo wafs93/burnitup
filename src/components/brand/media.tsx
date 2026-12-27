@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { FfpMark } from "@/components/brand/ffp-mark";
 import { cn } from "@/lib/utils";
 
 /**
@@ -18,6 +19,7 @@ export function Media({
   imgClassName,
   overlay = true,
   quiet = false,
+  emblem = false,
 }: {
   src?: string | null;
   alt: string;
@@ -30,6 +32,8 @@ export function Media({
   overlay?: boolean;
   /** Hide the outlined word and label, for slots with text laid over them */
   quiet?: boolean;
+  /** Show the BURN IT UP! emblem in the fiery panel */
+  emblem?: boolean;
 }) {
   return (
     <div className={cn("relative overflow-hidden bg-surface-2", className)}>
@@ -46,17 +50,17 @@ export function Media({
           {overlay && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />}
         </>
       ) : (
-        <BrandArt word={word ?? alt} variant={variant} quiet={quiet} />
+        <BrandArt word={word ?? alt} variant={variant} quiet={quiet} emblem={emblem} />
       )}
     </div>
   );
 }
 
 /** Both panels are rendered; CSS shows the one that matches the theme. */
-export function BrandArt({ word, variant = 0, className, quiet = false }: { word: string; variant?: number; className?: string; quiet?: boolean }) {
+export function BrandArt({ word, variant = 0, className, quiet = false, emblem = false }: { word: string; variant?: number; className?: string; quiet?: boolean; emblem?: boolean }) {
   return (
     <>
-      <FireArt word={word} variant={variant} quiet={quiet} className={cn("art-fire", className)} />
+      <FireArt word={word} variant={variant} quiet={quiet} emblem={emblem} className={cn("art-fire", className)} />
       <CalmArt word={word} variant={variant} quiet={quiet} className={cn("art-calm", className)} />
     </>
   );
@@ -76,7 +80,7 @@ function wordStyle(word: string) {
   return { words, fontSize: `min(9rem, ${(88 / (longest * 0.5)).toFixed(1)}cqw)` };
 }
 
-export function FireArt({ word, variant = 0, className, quiet = false }: { word: string; variant?: number; className?: string; quiet?: boolean }) {
+export function FireArt({ word, variant = 0, className, quiet = false, emblem = false }: { word: string; variant?: number; className?: string; quiet?: boolean; emblem?: boolean }) {
   const p = palettes[Math.abs(variant) % palettes.length];
   const { words, fontSize } = wordStyle(word);
   return (
@@ -91,6 +95,10 @@ export function FireArt({ word, variant = 0, className, quiet = false }: { word:
         className="absolute left-1/2 top-1/2 h-[180%] w-[14%] -translate-x-1/2 -translate-y-1/2 bg-gradient-to-b from-transparent via-primary/35 to-transparent blur-2xl"
         style={{ transform: `translate(-50%,-50%) rotate(${p.angle + 24}deg)` }}
       />
+      {emblem && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/brand/burn-it-up-emblem.webp" alt="" className="absolute left-1/2 top-[46%] h-[72%] w-auto max-w-none -translate-x-1/2 -translate-y-1/2 opacity-90" />
+      )}
       {!quiet && (
         <>
           <div className="@container absolute inset-0 flex items-end p-5">
@@ -100,42 +108,35 @@ export function FireArt({ word, variant = 0, className, quiet = false }: { word:
               ))}
             </span>
           </div>
-          <div className="absolute right-4 top-4 eyebrow text-[0.6rem] text-ink/35">Photo slot</div>
         </>
       )}
     </div>
   );
 }
 
-/** Calm parent-theme panel: soft light, concentric rings, quiet serif word. */
+/** Parent-theme panels: flat brand colour with a large crop of the runner. Used wherever a photo has not been added. */
+const FIELDS = [
+  { bg: "#b5ba00", dark: "#767704", lime: "#cdd22e", text: "#1b1c0a", pos: "right-[-18%] top-[-6%] h-[135%]" },
+  { bg: "#626303", dark: "#4c4d02", lime: "#b5ba00", text: "#fdfef1", pos: "left-[-12%] top-[8%] h-[120%]" },
+  { bg: "#e9ecb0", dark: "#767704", lime: "#b5ba00", text: "#1b1c0a", pos: "right-[-6%] top-[10%] h-[105%]" },
+  { bg: "#1b1c0a", dark: "#626303", lime: "#b5ba00", text: "#fdfef1", pos: "right-[-24%] top-[-20%] h-[165%]" },
+  { bg: "#cdd22e", dark: "#767704", lime: "#b5ba00", text: "#1b1c0a", pos: "left-[-26%] top-[-24%] h-[170%]" },
+];
+
 export function CalmArt({ word, variant = 0, className, quiet = false }: { word: string; variant?: number; className?: string; quiet?: boolean }) {
-  const p = palettes[Math.abs(variant) % palettes.length];
+  const f = FIELDS[Math.abs(variant) % FIELDS.length];
   const { words, fontSize } = wordStyle(word);
-  const [cx, cy] = p.a.split(" ").map((v) => parseFloat(v));
   return (
-    <div role="img" aria-label={word} className={cn("absolute inset-0 overflow-hidden bg-surface", className)}>
-      <div
-        className="absolute inset-0"
-        style={{
-          background: `radial-gradient(55% 60% at ${p.a}, color-mix(in srgb, var(--brand-primary) 16%, transparent), transparent 70%), radial-gradient(40% 40% at ${p.b}, color-mix(in srgb, var(--brand-accent) 12%, transparent), transparent 70%)`,
-        }}
-      />
-      <svg aria-hidden className="absolute inset-0 size-full text-primary/15" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 100">
-        {[10, 20, 30, 42, 56, 72].map((r) => (
-          <circle key={r} cx={cx} cy={cy} r={r} fill="none" stroke="currentColor" strokeWidth="0.25" vectorEffect="non-scaling-stroke" />
-        ))}
-      </svg>
+    <div aria-hidden className={cn("absolute inset-0 overflow-hidden", className)} style={{ background: f.bg }}>
+      <FfpMark dark={f.dark} lime={f.lime} className={cn("absolute w-auto max-w-none", f.pos)} />
       {!quiet && (
-        <>
-          <div className="@container absolute inset-0 flex items-end p-5">
-            <span className="display select-none text-ink/20 leading-[0.9]" style={{ fontSize: `calc(${fontSize} * 0.8)` }}>
-              {words.map((w, i) => (
-                <span key={i} className="block">{w.charAt(0) + w.slice(1).toLowerCase()}</span>
-              ))}
-            </span>
-          </div>
-          <div className="absolute right-4 top-4 eyebrow text-[0.6rem] text-ink/40">Photo slot</div>
-        </>
+        <div className="@container absolute inset-0 flex items-end p-5">
+          <span className="display select-none leading-[0.9]" style={{ fontSize: `calc(${fontSize} * 0.52)`, color: f.text }}>
+            {words.map((w, i) => (
+              <span key={i} className="block">{w.charAt(0) + w.slice(1).toLowerCase()}</span>
+            ))}
+          </span>
+        </div>
       )}
     </div>
   );

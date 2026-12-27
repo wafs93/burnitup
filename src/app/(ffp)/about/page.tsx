@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { PageHero, PlaceholderBlock, SectionHeading, SettingText } from "@/components/brand/bits";
-import { Media } from "@/components/brand/media";
+import { PageHero, SectionHeading } from "@/components/brand/bits";
+import { FfpMark } from "@/components/brand/ffp-mark";
 import { Reveal } from "@/components/brand/reveal";
 import { ProgrammeCard } from "@/components/site/cards";
 import { Button } from "@/components/ui/button";
 import { getProgrammes, getSettings, orgSettings } from "@/lib/data";
-import { isPlaceholder, lines, placeholderText } from "@/lib/utils";
+import { FOUNDERS, STORY, VERSE } from "@/lib/official";
+import { lines } from "@/lib/utils";
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Fit For Purpose Wellness Initiative is a not-for-profit wellness initiative: community fitness events, health and fitness education, corporate wellness programmes, and coaches and experts.",
+    "How Fit For Purpose Wellness Initiative began, what we believe, and how we bring faith, fitness and wellness together.",
   alternates: { canonical: "/about" },
 };
 
@@ -35,83 +36,90 @@ export default async function AboutPage() {
     <>
       <PageHero
         eyebrow={`About ${org.shortName}`}
-        title={<>A not-for-profit wellness initiative.</>}
-        intro={
-          org.tagline && !isPlaceholder(org.tagline)
-            ? org.tagline
-            : `${org.name} brings people together through community fitness, health education, corporate wellness and expert coaching.`
-        }
+        title="A body ready for purpose."
+        intro={org.overview}
       />
 
-      {/* OVERVIEW */}
-      <section className="py-20 md:py-28" aria-labelledby="overview-title">
-        <div className="container-x grid gap-14 lg:grid-cols-12 lg:items-center">
-          <Reveal className="relative aspect-[4/5] overflow-hidden lg:col-span-5">
-            <Media src={settings.about_image || null} alt={`${org.name} community`} word="WELLNESS" variant={2} sizes="(min-width: 1024px) 40vw, 100vw" className="absolute inset-0" />
+      {/* MISSION + VISION */}
+      <section className="py-20 md:py-28" aria-label="Mission and vision">
+        <div className="container-x grid gap-14 lg:grid-cols-12">
+          <Reveal className="lg:col-span-7">
+            <h2 className="text-lg font-bold text-primary">Our mission</h2>
+            <p className="display mt-4 text-[clamp(1.7rem,3.2vw,2.8rem)] [line-height:1.15]">{org.mission}</p>
           </Reveal>
-          <div className="lg:col-span-6 lg:col-start-7">
-            <SectionHeading eyebrow="Overview" title={<span id="overview-title">Who we are</span>} />
-            <Reveal delay={0.1} className="mt-8 text-lg leading-relaxed text-ink/75">
-              <SettingText value={org.overview} />
-            </Reveal>
-          </div>
+          <Reveal delay={0.08} className="lg:col-span-4 lg:col-start-9">
+            <h2 className="text-lg font-bold text-primary">Our vision</h2>
+            <p className="mt-4 text-xl leading-relaxed">{org.vision}</p>
+          </Reveal>
         </div>
       </section>
 
-      {/* MISSION + VISION */}
-      <section className="border-y hairline bg-surface" aria-label="Mission and vision">
-        <div className="container-x grid md:grid-cols-2">
-          {[
-            { label: "Our mission", value: org.mission },
-            { label: "Our vision", value: org.vision },
-          ].map((b, i) => (
-            <Reveal key={b.label} delay={i * 0.08} className={`py-14 md:py-20 ${i ? "border-t hairline md:border-l md:border-t-0 md:pl-12" : "md:pr-12"}`}>
-              <p className="eyebrow text-primary">{b.label}</p>
-              <SettingText value={b.value} className="display mt-5 text-[clamp(1.8rem,3.4vw,2.8rem)]" />
-            </Reveal>
-          ))}
+      {/* THE VERSE */}
+      <section className="relative overflow-hidden bg-accent text-ink" aria-label="What we are built on">
+        <FfpMark dark="#a3a800" lime="#c4c913" className="absolute -left-[8%] -top-[20%] h-[150%] w-auto max-w-none" />
+        <div className="container-x relative grid gap-10 py-20 md:py-28 lg:grid-cols-12 lg:items-end">
+          <Reveal className="lg:col-span-8">
+            <blockquote>
+              <p className="display text-[clamp(2rem,4.8vw,4.2rem)] [line-height:1.06]">&ldquo;{VERSE.text}&rdquo;</p>
+              <footer className="mt-6 text-lg font-semibold">{VERSE.ref}</footer>
+            </blockquote>
+          </Reveal>
+          <p className="text-lg font-medium leading-relaxed lg:col-span-4">This is where our name comes from. We see physical health as a vessel for a higher purpose, so we join faith with real, structured exercise.</p>
+        </div>
+      </section>
+
+      {/* STORY */}
+      <section className="py-20 md:py-28" aria-labelledby="story-title">
+        <div className="container-x grid gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <h2 id="story-title" className="section-title display">How it started</h2>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/80">Fit For Purpose began with two co-founders and one goal: a community where physical health, faith and mental resilience grow together.</p>
+            <p className="mt-10 font-bold text-primary">Co-founders</p>
+            <ul className="mt-3 space-y-2">
+              {FOUNDERS.map((name) => <li key={name} className="display text-2xl">{name}</li>)}
+            </ul>
+          </div>
+          <ol className="lg:col-span-6 lg:col-start-7">
+            {STORY.map((s) => (
+              <li key={s.date} className="relative border-l-2 border-accent pb-12 pl-8 last:pb-0 md:pl-10">
+                <span aria-hidden className="absolute -left-[9px] top-1.5 size-4 rounded-full bg-accent" />
+                <p className="font-semibold text-primary">{s.date}</p>
+                <h3 className="display mt-2 text-3xl md:text-4xl">{s.title}</h3>
+                <p className="mt-3 text-lg text-ink/80">{s.text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
       {/* VALUES + OBJECTIVES */}
-      <section className="py-20 md:py-28">
+      <section className="border-t hairline bg-surface py-20 md:py-28">
         <div className="container-x grid gap-16 lg:grid-cols-2">
           <div>
-            <SectionHeading eyebrow="Values" title="What we stand for" className="mb-10" />
-            <ol className="border-t hairline">
-              {values.map((v, i) => (
-                <li key={i} className="grid grid-cols-[3rem_1fr] gap-4 border-b hairline py-6">
-                  <span className="eyebrow pt-2 text-primary">{String(i + 1).padStart(2, "0")}</span>
-                  {isPlaceholder(v) ? <PlaceholderBlock text={placeholderText(v)} /> : <p className="display text-3xl">{v}</p>}
-                </li>
-              ))}
-            </ol>
+            <h2 className="display text-4xl md:text-5xl">What we stand for</h2>
+            <ul className="mt-8 border-t-2 border-ink">
+              {values.map((v) => <li key={v} className="display border-b hairline py-6 text-3xl text-primary">{v}</li>)}
+            </ul>
           </div>
           <div>
-            <SectionHeading eyebrow="Objectives" title="What we work towards" className="mb-10" />
-            <ol className="border-t hairline">
-              {objectives.map((o, i) => (
-                <li key={i} className="grid grid-cols-[3rem_1fr] gap-4 border-b hairline py-6">
-                  <span className="eyebrow pt-2 text-primary">{String(i + 1).padStart(2, "0")}</span>
-                  {isPlaceholder(o) ? <PlaceholderBlock text={placeholderText(o)} /> : <p className="text-lg text-ink/80">{o}</p>}
-                </li>
-              ))}
-            </ol>
+            <h2 className="display text-4xl md:text-5xl">What we work towards</h2>
+            <ul className="mt-8 border-t-2 border-ink">
+              {objectives.map((o) => <li key={o} className="border-b hairline py-6 text-xl">{o}</li>)}
+            </ul>
           </div>
         </div>
       </section>
 
       {/* WHAT WE DO */}
-      <section className="border-t hairline bg-surface py-20 md:py-28">
+      <section className="border-t hairline py-20 md:py-28">
         <div className="container-x">
           <SectionHeading eyebrow="What we do" title="Four ways we work" className="mb-14" />
           <ul>
             {ACTIVITIES.map((w, i) => (
               <Reveal as="li" key={w.title} delay={i * 0.04}>
                 <Link href={w.href} className="group grid gap-3 border-t hairline py-8 md:grid-cols-12 md:items-center">
-                  <span className="eyebrow text-ink/45 md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="display text-3xl transition-colors group-hover:text-primary md:col-span-5 md:text-4xl">{w.title}</h3>
-                  <p className="text-ink/65 md:col-span-5">{w.text}</p>
+                  <h3 className="display text-3xl transition-colors group-hover:text-primary md:col-span-6 md:text-4xl">{w.title}</h3>
+                  <p className="text-ink/75 md:col-span-5">{w.text}</p>
                   <ArrowRight className="hidden size-6 text-ink/40 transition-all group-hover:translate-x-1 group-hover:text-primary md:col-span-1 md:block md:justify-self-end" />
                 </Link>
               </Reveal>
@@ -122,7 +130,7 @@ export default async function AboutPage() {
 
       {/* PROGRAMMES */}
       {programmes.length > 0 && (
-        <section className="py-20 md:py-28">
+        <section className="border-t hairline bg-surface py-20 md:py-28">
           <div className="container-x">
             <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <SectionHeading eyebrow="Our initiatives" title="Programmes under the initiative" />
@@ -135,7 +143,7 @@ export default async function AboutPage() {
         </section>
       )}
 
-      <section className="pb-24 md:pb-32">
+      <section className="py-24 md:py-32">
         <div className="container-x">
           <Reveal className="relative overflow-hidden border hairline bg-surface p-8 md:p-14">
             <div aria-hidden className="glow-primary pointer-events-none absolute -right-20 -top-20 size-96" />

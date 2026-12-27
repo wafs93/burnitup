@@ -1,10 +1,10 @@
 import Image from "next/image";
+import { FfpMark, FfpWord } from "@/components/brand/ffp-mark";
 import { cn } from "@/lib/utils";
 
 /**
- * BURN IT UP! logo.
- * Upload the official logo in Admin > Site content (logo_url) and it replaces this wordmark everywhere.
- * The wordmark below is a temporary stand-in until the official file is supplied.
+ * BURN IT UP! logo: the official red emblem beside the official lettering.
+ * A file set in Admin > Site content (logo_url) replaces it.
  */
 export function Logo({ src, className, size = "md" }: { src?: string | null; className?: string; size?: "sm" | "md" | "lg" }) {
   const h = size === "lg" ? 56 : size === "sm" ? 28 : 36;
@@ -21,13 +21,11 @@ export function Logo({ src, className, size = "md" }: { src?: string | null; cla
       />
     );
   }
-  const text = size === "lg" ? "text-4xl" : size === "sm" ? "text-xl" : "text-2xl";
+  const [emblem, word] = size === "lg" ? [112, 34] : size === "sm" ? [40, 15] : [60, 22];
   return (
-    <span className={cn("inline-flex items-center gap-2 leading-none", className)} aria-label="BURN IT UP!">
-      <Flame className={size === "lg" ? "h-10" : size === "sm" ? "h-5" : "h-7"} />
-      <span className={cn("display tracking-tight", text)}>
-        BURN IT UP<span className="text-primary">!</span>
-      </span>
+    <span className={cn("inline-flex items-center gap-3", className)} role="img" aria-label="BURN IT UP!">
+      <Image src="/brand/burn-it-up-emblem.webp" alt="" width={757} height={910} className="w-auto" style={{ height: emblem }} priority={size !== "lg"} />
+      <Image src="/brand/burn-it-up-word.webp" alt="" width={621} height={134} className="w-auto" style={{ height: word }} priority={size !== "lg"} />
     </span>
   );
 }
@@ -52,8 +50,8 @@ export function Flame({ className }: { className?: string }) {
 
 /**
  * Fit For Purpose Wellness Initiative logo.
- * Shows the official logo (Admin > Site content > Organisation > org_logo_url) when set,
- * otherwise a plain text lockup. No logo mark is designed here on purpose.
+ * The official runner and lettering, set side by side so they stay readable in the header.
+ * A file set in Admin > Site content > Organisation (org_logo_url) replaces it.
  */
 export function OrgLogo({
   src,
@@ -72,15 +70,13 @@ export function OrgLogo({
       <Image src={src} alt={name} width={h * 4} height={h} className={cn("w-auto object-contain", className)} style={{ height: h }} priority />
     );
   }
-  const top = size === "lg" ? "text-[1.9rem]" : size === "sm" ? "text-[1.05rem]" : "text-[1.35rem]";
-  const bottom = size === "lg" ? "text-[0.7rem]" : size === "sm" ? "text-[0.5rem]" : "text-[0.58rem]";
+  const [mark, word, small] = size === "lg" ? [76, 25, "text-[0.72rem]"] : size === "sm" ? [36, 13, "text-[0.5rem]"] : [50, 17.5, "text-[0.56rem]"];
   return (
-    <span className={cn("inline-flex flex-col leading-none", className)} aria-label={name} role="img">
-      <span aria-hidden className={cn("font-[family-name:var(--font-parent-display)] font-medium tracking-[-0.01em] uppercase", top)}>
-        Fit For Purpose
-      </span>
-      <span aria-hidden className={cn("mt-1 font-[family-name:var(--font-parent-body)] font-semibold uppercase tracking-[0.32em] opacity-70", bottom)}>
-        Wellness Initiative
+    <span className={cn("inline-flex items-center gap-2.5 leading-none", className)} aria-label={name} role="img">
+      <span style={{ height: mark }} className="block"><FfpMark className="h-full w-auto" /></span>
+      <span aria-hidden className="flex flex-col gap-1.5">
+        <span style={{ height: word }} className="block text-[#767704]"><FfpWord className="h-full w-auto" /></span>
+        <span className={cn("font-[family-name:var(--font-parent-body)] font-bold uppercase tracking-[0.24em] text-ink/70", small)}>Wellness Initiative</span>
       </span>
     </span>
   );

@@ -68,7 +68,7 @@ export function Countdown({
         {cells.map(([label, v], i) => (
           <div key={label} className={cn(i ? "border-l hairline" : "", compact ? "px-2 py-2 text-center" : "px-3 py-3 text-center")}>
             <div className={cn("display tabular-nums", compact ? "text-2xl" : "text-3xl md:text-4xl")}>{v === undefined ? "--" : String(v).padStart(2, "0")}</div>
-            <div className="eyebrow mt-1 text-[0.58rem] text-ink/50">{label}</div>
+            <div className="eyebrow mt-1 text-[0.58rem] text-ink/70">{label}</div>
           </div>
         ))}
       </div>

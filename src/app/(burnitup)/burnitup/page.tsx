@@ -20,6 +20,7 @@ import {
   getProgrammeGallery,
   getSettings,
   getTestimonials,
+  getWorkouts,
   orgSettings,
 } from "@/lib/data";
 import { registrationState } from "@/lib/events";
@@ -52,7 +53,7 @@ const PILLARS = [
 
 const EXPERIENCES = [
   { title: "Events", href: "/burnitup/events", word: "EVENTS", text: "Community burns, special editions and fitness days that bring the gang together.", key: "events" },
-  { title: "Workouts", href: "/burnitup/workouts", word: "WORKOUTS", text: "Group sessions, strength, cardio and outdoor training for every level.", key: "workouts" },
+  { title: "Workouts", href: "/burnitup/workouts", word: "WORKOUTS", text: "Tabata, dance cardio and high-intensity intervals, for every level.", key: "workouts" },
   { title: "Expert Talks", href: "/coaches", word: "TALKS", text: "Coaches, wellness professionals and guest speakers sharing what they know.", key: "talks" },
   { title: "Nutrition", href: "/nutrition", word: "NUTRITION", text: "Practical food and wellness guidance to fuel the work.", key: "nutrition" },
   { title: "Community", href: "/community", word: "COMMUNITY", text: "Your people, your energy, your movement. This is where it lives.", key: "community" },
@@ -63,7 +64,7 @@ export default async function BurnItUpPage() {
   if (!programme) notFound();
   const filter = { programmeId: programme.id };
 
-  const [settings, featured, upcoming, past, coaches, partners, taggedCommunity, legacyCommunity, instagram, testimonials, programmeGallery] = await Promise.all([
+  const [settings, featured, upcoming, past, coaches, partners, taggedCommunity, legacyCommunity, instagram, testimonials, programmeGallery, formats] = await Promise.all([
     getSettings(),
     getFeaturedEvent(filter),
     getEvents("upcoming", filter),
@@ -75,6 +76,7 @@ export default async function BurnItUpPage() {
     getGallery("instagram"),
     getTestimonials(),
     getProgrammeGallery(programme.id),
+    getWorkouts(),
   ]);
   const org = orgSettings(settings);
   // Photos tagged to BURN IT UP!, or untagged community photos added before the restructure
@@ -102,7 +104,7 @@ export default async function BurnItUpPage() {
   return (
     <>
       <Hero
-        eyebrow={`BURN IT UP! — A ${org.name}`}
+        eyebrow={`A ${org.shortName} event, every month`}
         headline={settings.hero_headline}
         text={settings.hero_text}
         image={settings.hero_image || undefined}
@@ -117,16 +119,15 @@ export default async function BurnItUpPage() {
           <div className="lg:col-span-7">
             <Reveal>
               <div className="mb-5 flex items-center gap-3">
-                <span className="eyebrow text-primary">02</span>
                 <span className="h-px w-8 bg-primary/60" />
-                <span className="eyebrow text-ink/60">{settings.hero_eyebrow || "Introducing BURN IT UP!"}</span>
+                <span className="eyebrow text-ink/70">{settings.hero_eyebrow || "Introducing BURN IT UP!"}</span>
               </div>
               <h2 id="intro-title" className="display text-[clamp(2.8rem,7.5vw,6.5rem)]">
                 {settings.intro_headline}
               </h2>
               <p className="mt-8 max-w-2xl text-lg leading-relaxed text-ink/70 md:text-xl">{settings.intro_text}</p>
-              <p className="mt-6 max-w-2xl text-ink/60">
-                BURN IT UP! is a programme of <Link href="/" className="text-ink underline decoration-primary underline-offset-4 hover:text-primary">{org.name}</Link>, a not-for-profit wellness initiative.
+              <p className="mt-6 max-w-2xl text-ink/70">
+                BURN IT UP! is the flagship monthly event of <Link href="/" className="text-ink underline decoration-primary underline-offset-4 hover:text-primary">{org.name}</Link>, a registered non-profit.
               </p>
               <Button asChild variant="ghost" className="mt-6 px-0">
                 <Link href="/about">About {org.shortName} <ArrowRight /></Link>
@@ -135,9 +136,20 @@ export default async function BurnItUpPage() {
           </div>
           <div className="lg:col-span-5">
             <Reveal delay={0.1} className="relative aspect-[4/5] overflow-hidden">
-              <Media src={settings.intro_image || null} alt="BURN IT UP! community training together" word="TOGETHER" variant={1} sizes="(min-width: 1024px) 40vw, 100vw" className="absolute inset-0" />
+              <Media src={settings.intro_image || null} alt="BURN IT UP! community training together" word="TOGETHER" quiet emblem variant={1} sizes="(min-width: 1024px) 40vw, 100vw" className="absolute inset-0" />
             </Reveal>
           </div>
+        </div>
+        <div className="container-x mt-20">
+          <h3 className="display text-4xl md:text-5xl">What a session is made of</h3>
+          <ul className="mt-8 grid gap-3 md:grid-cols-3">
+            {formats.slice(0, 3).map((w, i) => (
+              <li key={w.id} className={`${i === 1 ? "bg-primary text-on-primary" : "bg-surface"} flex min-h-64 flex-col justify-between p-8`}>
+                <p className="display text-4xl md:text-5xl">{w.title}</p>
+                <p className="mt-10 text-lg leading-relaxed">{w.description}</p>
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="container-x mt-20">
           <ol className="grid gap-px bg-ink/10 sm:grid-cols-2 lg:grid-cols-5">
@@ -145,7 +157,7 @@ export default async function BurnItUpPage() {
               <Reveal as="li" key={p.n} delay={i * 0.06} className="group bg-paper p-7 transition-colors hover:bg-surface">
                 <span className="eyebrow text-primary">{p.n}</span>
                 <h3 className="display mt-6 text-3xl">{p.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink/60">{p.text}</p>
+                <p className="mt-3 text-sm leading-relaxed text-ink/70">{p.text}</p>
               </Reveal>
             ))}
           </ol>
@@ -156,7 +168,7 @@ export default async function BurnItUpPage() {
       <section className="border-t hairline bg-surface py-24 md:py-36" aria-labelledby="exp-title">
         <div className="container-x">
           <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <SectionHeading index="03" eyebrow="Our experiences" title={<span id="exp-title">Five ways to burn</span>} />
+            <SectionHeading eyebrow="Our experiences" title={<span id="exp-title">Five ways to burn</span>} />
           </div>
           <div className="grid gap-3 md:grid-cols-6 md:grid-rows-[repeat(2,minmax(0,22rem))]">
             {EXPERIENCES.map((x, i) => {
@@ -185,18 +197,22 @@ export default async function BurnItUpPage() {
       <section className="py-24 md:py-36" aria-labelledby="events-title">
         <div className="container-x">
           <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <SectionHeading index="04" eyebrow="Upcoming events" title={<span id="events-title">Next on the calendar</span>} />
+            <SectionHeading eyebrow="Upcoming events" title={<span id="events-title">Next on the calendar</span>} />
             <Button asChild variant="outline"><Link href="/burnitup/events">All BURN IT UP! events <ArrowRight /></Link></Button>
           </div>
           {upcoming.length ? (
             upcoming.slice(0, 3).map((e, i) => <EventRowCard key={e.id} event={e} index={i} showProgramme={false} />)
           ) : (
-            <p className="border-t hairline py-10 text-ink/60">New events are announced on Instagram first. Follow @burnitup_ng and join the newsletter to hear about the next burn.</p>
+            <div className="flex flex-col gap-8 border-t hairline pt-10 md:flex-row md:items-center md:justify-between">
+              <p className="max-w-xl text-xl leading-relaxed text-ink/80">BURN IT UP! happens every month. The next date is announced here and on Instagram. Join the community and we&apos;ll tell you first.</p>
+              <Button asChild size="lg" className="shrink-0"><Link href="/community#join">Tell me the next date <ArrowRight /></Link></Button>
+            </div>
           )}
         </div>
       </section>
 
       {/* REGISTRATION + HOW TO TAKE PART */}
+      {openEvents.length > 0 && (
       <section id="register" className="scroll-mt-28 border-y hairline bg-surface py-24 md:py-32" aria-labelledby="register-title">
         <div className="container-x grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -207,7 +223,7 @@ export default async function BurnItUpPage() {
                   <span className="eyebrow pt-1 text-primary">{s.n}</span>
                   <div>
                     <p className="display text-2xl">{s.title}</p>
-                    <p className="mt-1 text-sm text-ink/65">{s.text}</p>
+                    <p className="mt-1 text-sm text-ink/75">{s.text}</p>
                   </div>
                 </li>
               ))}
@@ -220,6 +236,7 @@ export default async function BurnItUpPage() {
           </div>
         </div>
       </section>
+      )}
 
       <PartnerStrip partners={burnPartners} title="Presented with" />
 
@@ -258,13 +275,13 @@ export default async function BurnItUpPage() {
       <section className="py-24 md:py-36" aria-labelledby="community-title">
         <div className="container-x">
           <div className="mb-14 grid gap-8 lg:grid-cols-12 lg:items-end">
-            <SectionHeading index="05" eyebrow="The community" title={<span id="community-title">{settings.community_headline}</span>} className="lg:col-span-8" />
+            <SectionHeading eyebrow="The community" title={<span id="community-title">{settings.community_headline}</span>} className="lg:col-span-8" />
             <div className="lg:col-span-4 lg:text-right">
               <Button asChild variant="outline"><Link href="/community">Inside the community <ArrowRight /></Link></Button>
             </div>
           </div>
-          <PhotoMosaic images={community} />
-          <div className="mt-24">
+          {community.length > 0 && <PhotoMosaic images={community} />}
+          <div className={community.length ? "mt-24" : ""}>
             <Testimonials items={testimonials} emptyText="Member experiences appear here once they are shared and approved by the team. Been to a BURN IT UP! session? Tell us how it went." />
           </div>
         </div>
@@ -275,14 +292,14 @@ export default async function BurnItUpPage() {
         <div className="container-x">
           <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SectionHeading
-              index="06"
+             
               eyebrow="Experts & talks"
               title={<span id="coaches-title">Meet our coaches</span>}
               intro="The coaches, wellness professionals and guest speakers who lead the movement."
             />
             <Button asChild variant="outline"><Link href="/coaches">Coaches & experts <ArrowRight /></Link></Button>
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${people.length > 2 ? "lg:grid-cols-4" : "max-w-4xl"}`}>
             {people.map((c, i) => (
               <Reveal key={c.id} delay={i * 0.06}>
                 <CoachCard coach={c} index={i} compact />

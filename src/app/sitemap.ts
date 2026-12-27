@@ -13,6 +13,7 @@ const PAGES: { path: string; freq: "daily" | "weekly" | "monthly"; priority: num
   { path: "/coaches", freq: "weekly", priority: 0.7 },
   { path: "/nutrition", freq: "weekly", priority: 0.7 },
   { path: "/community", freq: "weekly", priority: 0.7 },
+  { path: "/volunteer", freq: "monthly", priority: 0.7 },
   { path: "/partners", freq: "monthly", priority: 0.6 },
   { path: "/contact", freq: "monthly", priority: 0.5 },
   { path: "/burnitup", freq: "daily", priority: 0.9 },

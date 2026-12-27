@@ -74,7 +74,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={url} alt={f.name} loading="lazy" className="size-full object-cover" />
                   ) : (
-                    <span className="flex size-full items-center justify-center text-xs text-ink/40">{f.name.split(".").pop()?.toUpperCase()}</span>
+                    <span className="flex size-full items-center justify-center text-xs text-ink/70">{f.name.split(".").pop()?.toUpperCase()}</span>
                   )}
                 </a>
                 <div className="space-y-2 p-3">

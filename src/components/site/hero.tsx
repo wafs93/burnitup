@@ -126,10 +126,10 @@ export function Hero({
                     </span>
                     Next burn
                   </span>
-                  <span className="eyebrow text-ink/50">{featured.dateLabel}</span>
+                  <span className="eyebrow text-ink/70">{featured.dateLabel}</span>
                 </div>
                 <p className="display mt-4 text-3xl transition-colors group-hover:text-primary md:text-4xl">{featured.title}</p>
-                <p className="mt-2 flex items-center gap-2 text-sm text-ink/65">
+                <p className="mt-2 flex items-center gap-2 text-sm text-ink/75">
                   <MapPin className="size-4 text-primary" />
                   {featured.place} · {featured.timeLabel}
                 </p>
@@ -141,7 +141,7 @@ export function Hero({
       </motion.div>
 
       <div className="container-x relative z-10 hidden pb-6 md:block">
-        <a href="#intro" className="inline-flex items-center gap-2 eyebrow text-ink/45 hover:text-ink">
+        <a href="#intro" className="inline-flex items-center gap-2 eyebrow text-ink/70 hover:text-ink">
           <ArrowDown className="size-3.5 animate-bounce" /> Scroll
         </a>
       </div>

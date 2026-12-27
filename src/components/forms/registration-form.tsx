@@ -26,7 +26,7 @@ export function RegistrationForm({ events, defaultEventId }: { events: Option[];
   }, [state, router, events, defaultEventId, formRef]);
 
   if (events.length === 0) {
-    return <p className="text-ink/60">Registration opens when the next event is announced.</p>;
+    return <p className="text-ink/70">Registration opens when the next event is announced.</p>;
   }
 
   return (
@@ -56,7 +56,7 @@ export function RegistrationForm({ events, defaultEventId }: { events: Option[];
         <p role="alert" className="border-l-2 border-primary bg-primary/10 px-4 py-3 text-sm">{state.message}</p>
       )}
       <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-xs text-xs text-ink/40">We only use your details to manage your place at this event.</p>
+        <p className="max-w-xs text-xs text-ink/70">We only use your details to manage your place at this event.</p>
         <SubmitButton size="lg" pendingText="Securing your spot">Register</SubmitButton>
       </div>
     </form>

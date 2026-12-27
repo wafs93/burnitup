@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { EmptyState, PlaceholderTag, SectionHeading } from "@/components/brand/bits";
+import { EmptyState, SectionHeading } from "@/components/brand/bits";
 import { Media } from "@/components/brand/media";
 import { Reveal } from "@/components/brand/reveal";
 import { EventCard, ProgrammeCard } from "@/components/site/cards";
@@ -59,21 +59,20 @@ export default async function ProgrammePage({ params }: Props) {
       <section className="relative overflow-hidden pt-36 md:pt-44">
         <div className="container-x">
           <Reveal>
-            <Link href="/initiatives" className="mb-8 inline-flex items-center gap-2 eyebrow text-ink/60 hover:text-ink">
+            <Link href="/initiatives" className="mb-8 inline-flex items-center gap-2 eyebrow text-ink/70 hover:text-ink">
               <ArrowLeft className="size-3.5" /> Our initiatives
             </Link>
             <div className="mb-5 flex items-center gap-3">
               <span className="h-px w-8 bg-primary" />
-              <span className="eyebrow text-ink/60">A Fit For Purpose initiative</span>
-              <PlaceholderTag show={programme.is_placeholder} />
+              <span className="eyebrow text-ink/70">A Fit For Purpose initiative</span>
             </div>
-            <h1 className="display max-w-5xl text-[clamp(3rem,8vw,7rem)]">{programme.name}</h1>
+            <h1 className="page-title display max-w-5xl text-[clamp(3rem,8vw,7rem)] [overflow-wrap:anywhere]">{programme.name}</h1>
             {programme.tagline && <p className="mt-6 max-w-2xl text-xl text-primary md:text-2xl">{programme.tagline}</p>}
           </Reveal>
         </div>
         <div className="container-x mt-12 md:mt-16">
           <Reveal delay={0.1} className="relative aspect-[16/9] overflow-hidden md:aspect-[21/9]">
-            <Media src={programme.hero_image} alt={programme.name} word={programme.name} variant={programme.sort_order} priority sizes="100vw" className="absolute inset-0" />
+            <Media src={programme.hero_image} alt={programme.name} word={programme.name} variant={programme.sort_order} quiet priority sizes="100vw" className="absolute inset-0" />
           </Reveal>
         </div>
       </section>
@@ -93,7 +92,7 @@ export default async function ProgrammePage({ params }: Props) {
         <div className="container-x">
           <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SectionHeading eyebrow="Events" title={<span id="events-title">Upcoming sessions</span>} />
-            <Button asChild variant="outline"><Link href={`/events?programme=${programme.slug}`}>All {programme.name} events <ArrowRight /></Link></Button>
+            <Button asChild variant="outline"><Link href={`/events?programme=${programme.slug}`}>All events <ArrowRight /></Link></Button>
           </div>
           {upcoming.length ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -105,7 +104,7 @@ export default async function ProgrammePage({ params }: Props) {
             </EmptyState>
           )}
           {past.length > 0 && (
-            <p className="mt-8 text-sm text-ink/60">
+            <p className="mt-8 text-sm text-ink/70">
               {past.length} past {past.length === 1 ? "event" : "events"} in the <Link href={`/events?programme=${programme.slug}#archive`} className="underline decoration-primary underline-offset-4 hover:text-primary">archive</Link>.
             </p>
           )}
@@ -126,7 +125,7 @@ export default async function ProgrammePage({ params }: Props) {
           <Reveal className="relative overflow-hidden border hairline bg-surface p-8 md:p-14">
             <div aria-hidden className="glow-primary pointer-events-none absolute -right-20 -top-20 size-96" />
             <p className="eyebrow relative text-primary">Take part</p>
-            <p className="display relative mt-5 max-w-3xl text-[clamp(2rem,4.5vw,3.8rem)]">Be first to hear about the next {programme.name} session.</p>
+            <p className="display relative mt-5 max-w-3xl text-[clamp(2rem,4.5vw,3.8rem)]">Be first to hear about the next session.</p>
             <div className="relative mt-10 flex flex-wrap gap-3">
               <Button asChild><Link href="/community#join">Join our community <ArrowRight /></Link></Button>
               <Button asChild variant="outline"><Link href="/contact">Ask a question</Link></Button>
