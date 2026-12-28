@@ -8,6 +8,15 @@ import { BURN_NAV, FFP_NAV } from "@/lib/nav";
 import type { Programme, Settings } from "@/lib/types";
 import { isPlaceholder, whatsappLink } from "@/lib/utils";
 
+function Credit() {
+  return (
+    <p>
+      Designed by{" "}
+      <a href="https://wafstech.com" target="_blank" rel="noopener" className="font-semibold underline underline-offset-4 hover:text-primary">Wafs Tech</a>
+    </p>
+  );
+}
+
 export function socialLinks(s: Settings) {
   return [
     { href: s.instagram_url, label: "Instagram", Icon: InstagramIcon },
@@ -131,6 +140,7 @@ export function FfpFooter({ settings, programmes }: { settings: Settings; progra
         <div className="container-x flex flex-col gap-2 py-6 text-xs text-ink/70 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} {org.name}. All rights reserved.</p>
           <p>A registered non-profit organisation.</p>
+          <Credit />
         </div>
       </div>
     </footer>
@@ -193,6 +203,7 @@ export function BurnFooter({ settings }: { settings: Settings }) {
       <div className="border-t hairline">
         <div className="container-x flex flex-col gap-3 py-6 text-xs text-ink/70 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} {org.name}. BURN IT UP! is a programme of {org.name}.</p>
+          <Credit />
           <Link href="/" className="inline-flex items-center gap-1 text-ink/70 hover:text-primary">
             Visit {org.shortName} <ArrowUpRight className="size-3" />
           </Link>
