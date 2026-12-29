@@ -1,3 +1,4 @@
+import { nextBurnDate } from "@/lib/official";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,6 +23,7 @@ export default async function BurnEventsPage({ searchParams }: { searchParams: P
   const category = categories.find((c) => c.slug === search.category);
   const filter = { programmeId: programme.id, categoryId: category?.id, status: parseStatus(search.status) };
   const [upcoming, past] = await Promise.all([getEvents("upcoming", filter), getEvents("past", filter)]);
+  const nextDate = nextBurnDate();
 
   return (
     <>
@@ -33,7 +35,7 @@ export default async function BurnEventsPage({ searchParams }: { searchParams: P
         {upcoming.length > 0 ? (
           <Button asChild size="lg"><a href="#register">Register for an event <ArrowRight /></a></Button>
         ) : (
-          <Button asChild size="lg"><Link href="/community#join">Tell me the next date <ArrowRight /></Link></Button>
+          <Button asChild size="lg"><Link href="/community#join">{nextDate ? "Keep me posted" : "Tell me the next date"} <ArrowRight /></Link></Button>
         )}
         <Button asChild size="lg" variant="outline"><a href="#archive">Event archive</a></Button>
       </PageHero>
@@ -44,7 +46,7 @@ export default async function BurnEventsPage({ searchParams }: { searchParams: P
         past={past}
         categories={categories}
         showProgrammeFilter={false}
-        emptyText="The next burn is being planned. Join the newsletter or follow @burnitup_ng to hear first."
+        emptyText={nextDate ? `The next burn is on ${nextDate}. Join the newsletter or follow @burnitup_ng for the details.` : "The next burn is being planned. Join the newsletter or follow @burnitup_ng to hear first."}
         archiveIntro="Photos, videos, coaches and partners from previous BURN IT UP! events."
       />
     </>

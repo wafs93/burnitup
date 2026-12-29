@@ -5,6 +5,7 @@ import { InstagramIcon, TikTokIcon, WhatsAppIcon, XIcon, YouTubeIcon } from "@/c
 import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { orgSettings } from "@/lib/data";
 import { BURN_NAV, FFP_NAV } from "@/lib/nav";
+import { REG_NUMBER } from "@/lib/official";
 import type { Programme, Settings } from "@/lib/types";
 import { isPlaceholder, whatsappLink } from "@/lib/utils";
 
@@ -139,7 +140,7 @@ export function FfpFooter({ settings, programmes }: { settings: Settings; progra
       <div className="border-t hairline">
         <div className="container-x flex flex-col gap-2 py-6 text-xs text-ink/70 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} {org.name}. All rights reserved.</p>
-          <p>A registered non-profit organisation.</p>
+          <p>A registered non-profit organisation. Reg. No. {REG_NUMBER}</p>
           <Credit />
         </div>
       </div>

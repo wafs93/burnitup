@@ -1,3 +1,4 @@
+import { nextBurnDate } from "@/lib/official";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -22,6 +23,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const category = categories.find((c) => c.slug === search.category);
   const filter = { programmeId: programme?.id, categoryId: category?.id, status: parseStatus(search.status) };
   const [upcoming, past] = await Promise.all([getEvents("upcoming", filter), getEvents("past", filter)]);
+  const nextDate = nextBurnDate();
 
   return (
     <>
@@ -33,7 +35,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         {upcoming.length > 0 ? (
           <Button asChild size="lg"><a href="#register">Register for an event <ArrowRight /></a></Button>
         ) : (
-          <Button asChild size="lg"><Link href="/community#join">Tell me the next date <ArrowRight /></Link></Button>
+          <Button asChild size="lg"><Link href="/community#join">{nextDate ? "Keep me posted" : "Tell me the next date"} <ArrowRight /></Link></Button>
         )}
         <Button asChild size="lg" variant="outline"><a href="#archive">Past events</a></Button>
       </PageHero>
@@ -45,7 +47,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         programmes={programmes}
         categories={categories}
         showProgrammeFilter
-        emptyText="New events are being planned. Join the community or the newsletter to hear first."
+        emptyText={nextDate ? `The next BURN IT UP! is on ${nextDate}. Join the community or the newsletter for the details.` : "New events are being planned. Join the community or the newsletter to hear first."}
         archiveIntro="Photos, videos, coaches and partners from previous events across all programmes."
       />
     </>

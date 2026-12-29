@@ -1,3 +1,4 @@
+import { isOfficialPhoto, nextBurnDate } from "@/lib/official";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -80,11 +81,14 @@ export default async function BurnItUpPage() {
   ]);
   const org = orgSettings(settings);
   // Photos tagged to BURN IT UP!, or untagged community photos added before the restructure
-  const community = taggedCommunity.length ? taggedCommunity : legacyCommunity;
+  const community = taggedCommunity.some((g) => !isOfficialPhoto(g)) ? taggedCommunity : [...legacyCommunity, ...taggedCommunity];
   const burnEventIds = new Set([...upcoming, ...past].map((e) => e.id));
   const burnPartners = partners.filter((p) => p.programme_id === programme.id || p.events.some((e) => burnEventIds.has(e.id)));
   const openEvents = upcoming.filter((e) => registrationState(e, null).open);
-  const pastGallery = programmeGallery.filter((g) => g.album !== "instagram").slice(0, 12);
+  // The community mosaic shows the first five photos, the archive shows the rest
+  const mosaicIds = new Set(community.slice(0, 5).map((g) => g.id));
+  const pastGallery = [...new Map([...programmeGallery, ...community].filter((g) => g.album !== "instagram" && !mosaicIds.has(g.id)).map((g) => [g.id, g])).values()].slice(0, 12);
+  const nextDate = nextBurnDate();
 
   const featuredHero = featured
     ? {
@@ -204,8 +208,8 @@ export default async function BurnItUpPage() {
             upcoming.slice(0, 3).map((e, i) => <EventRowCard key={e.id} event={e} index={i} showProgramme={false} />)
           ) : (
             <div className="flex flex-col gap-8 border-t hairline pt-10 md:flex-row md:items-center md:justify-between">
-              <p className="max-w-xl text-xl leading-relaxed text-ink/80">BURN IT UP! happens every month. The next date is announced here and on Instagram. Join the community and we&apos;ll tell you first.</p>
-              <Button asChild size="lg" className="shrink-0"><Link href="/community#join">Tell me the next date <ArrowRight /></Link></Button>
+              <p className="max-w-xl text-xl leading-relaxed text-ink/80">{nextDate ? <>The next BURN IT UP! is on <strong className="text-ink">{nextDate}</strong>. Join the community and we&apos;ll send you the details first.</> : <>BURN IT UP! happens every month. The next date is announced here and on Instagram. Join the community and we&apos;ll tell you first.</>}</p>
+              <Button asChild size="lg" className="shrink-0"><Link href="/community#join">{nextDate ? "Keep me posted" : "Tell me the next date"} <ArrowRight /></Link></Button>
             </div>
           )}
         </div>

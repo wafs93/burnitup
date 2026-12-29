@@ -11,7 +11,7 @@ import {
   fallbackSettings,
 } from "./fallback";
 import { eventPhase, isUpcoming } from "./events";
-import { OFFICIAL_WORKOUTS, isSelf, real, withOfficialProgramme, withOfficialSettings } from "./official";
+import { OFFICIAL_GALLERY, OFFICIAL_WORKOUTS, isSelf, real, withCoachPhoto, withOfficialCoaches, withOfficialProgramme, withOfficialSettings } from "./official";
 import type {
   Article,
   Coach,
@@ -142,7 +142,7 @@ function shapeEvent(raw: RawEvent): EventWithRelations {
     coaches: (event_coaches ?? [])
       .map((r) => r.coaches)
       .filter((c): c is Coach => Boolean(c && c.published))
-      .sort((a, b) => a.sort_order - b.sort_order),
+      .sort((a, b) => a.sort_order - b.sort_order).map(withCoachPhoto),
     partners: (event_partners ?? [])
       .map((r) => r.partners)
       .filter((p): p is Partner => Boolean(p && p.published))
@@ -209,12 +209,12 @@ export async function getRegistrationCount(eventId: string): Promise<number> {
 // People and partners
 // ---------------------------------------------------------------------
 export const getCoaches = cache(async (role?: Coach["role_type"]): Promise<Coach[]> => {
-  if (!supabaseConfigured) return real(fallbackCoaches).filter((c) => !role || c.role_type === role);
+  if (!supabaseConfigured) return withOfficialCoaches(real(fallbackCoaches).filter((c) => !role || c.role_type === role), role);
   let q = db().from("coaches").select("*").eq("published", true).order("sort_order").order("name");
   if (role) q = q.eq("role_type", role);
   const { data, error } = await q;
   if (error) logError("coaches", error);
-  return real((data as Coach[]) ?? []);
+  return withOfficialCoaches(real((data as Coach[]) ?? []), role);
 });
 
 type RawPartner = Partner & { event_partners?: { events: (Pick<EventRow, "id" | "slug" | "title" | "starts_at"> & { published: boolean }) | null }[] };
@@ -334,13 +334,16 @@ export const getTestimonials = cache(async (owner?: OwnerFilter): Promise<Testim
 });
 
 export const getGallery = cache(async (album: GalleryImage["album"], eventId?: string, owner?: OwnerFilter): Promise<GalleryImage[]> => {
-  if (!supabaseConfigured) return [];
+  // The supplied photos belong to BURN IT UP!, so they show there and in the unfiltered community gallery
+  const showOfficial = album === "community" && !eventId && (!owner || owner === (await getBurnItUpProgramme())?.id);
+  const official = showOfficial ? OFFICIAL_GALLERY : [];
+  if (!supabaseConfigured) return official;
   let q = db().from("gallery_images").select("*").eq("album", album);
   if (eventId) q = q.eq("event_id", eventId);
   q = byOwner(q, owner);
   const { data, error } = await q.order("sort_order").order("created_at", { ascending: false });
   if (error) logError("gallery", error);
-  return (data as GalleryImage[]) ?? [];
+  return [...((data as GalleryImage[]) ?? []), ...official];
 });
 
 export const getEventGallery = cache(async (eventId: string): Promise<GalleryImage[]> => {

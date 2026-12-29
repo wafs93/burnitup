@@ -66,7 +66,7 @@ export default async function HomePage() {
 
   // Coaches first, then one of each expert type
   const people = [
-    ...coaches.filter((c) => c.role_type === "coach").slice(0, 2),
+    ...coaches.filter((c) => c.role_type === "coach").slice(0, Math.max(2, 4 - coaches.filter((c) => c.role_type !== "coach").length)),
     ...coaches.filter((c) => c.role_type !== "coach").slice(0, 2),
   ];
   const story = stories[0];
